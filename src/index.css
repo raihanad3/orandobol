@@ -1,0 +1,139 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --color-alabaster: #F8F7F4;
+  --color-ink: #161B1A;
+  --color-slate-muted: #586360;
+  --color-pine: #0F2C26;
+  --color-pine-hover: #174037;
+  --color-pine-soft: #EAF3F0;
+  --color-terracotta: #C86432;
+  --color-terracotta-hover: #B05326;
+  --color-terracotta-soft: #FDF1EB;
+  --color-emerald-verified: #0D8A62;
+  --color-crimson-risk: #C23B3B;
+  --color-border-warm: #E6E2D8;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    background-color: #F8F7F4;
+    color: #161B1A;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+}
+
+.bg-architectural-grid {
+  background-color: #F8F7F4;
+  background-image:
+    linear-gradient(to right, rgba(15, 44, 38, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 44, 38, 0.045) 1px, transparent 1px),
+    linear-gradient(to right, rgba(200, 100, 50, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(200, 100, 50, 0.03) 1px, transparent 1px);
+  background-size: 48px 48px, 48px 48px, 192px 192px, 192px 192px;
+}
+
+.bg-blueprint-dark {
+  background-color: #0F2C26;
+  background-image:
+    linear-gradient(to right, rgba(248, 247, 244, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(248, 247, 244, 0.045) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+/* Custom Range Slider for RAB Calculator */
+input[type='range'].orandobol-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  border-radius: 999px;
+  background: #E6E2D8;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type='range'].orandobol-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #C86432;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 2px 8px rgba(15, 44, 38, 0.28);
+  cursor: grab;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+input[type='range'].orandobol-range::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+  background: #B05326;
+}
+
+input[type='range'].orandobol-range::-webkit-slider-thumb:active {
+  cursor: grabbing;
+  transform: scale(1.05);
+}
+
+input[type='range'].orandobol-range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #C86432;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 2px 8px rgba(15, 44, 38, 0.28);
+  cursor: grab;
+}
+
+/* Modal & Drawer transitions */
+@keyframes fadeInBackdrop {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes traySlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-backdrop {
+  animation: fadeInBackdrop 0.2s ease-out forwards;
+}
+
+.animate-modal {
+  animation: modalSlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-tray {
+  animation: traySlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
