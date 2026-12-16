@@ -1,110 +1,194 @@
-import { ArrowRight, MapPin, ShieldCheck } from 'lucide-react';
-import { SOLO_RAYA_AREAS } from '../data/contractors';
+import { ArrowRight, ShieldCheck } from 'lucide-react';
+import type { AppView, CityArea } from '../types/contractor';
 
 interface FooterProps {
+  onNavigate: (view: AppView) => void;
   onOpenBrief: () => void;
+  onSelectCityArea: (city: CityArea) => void;
 }
 
-export function Footer({ onOpenBrief }: FooterProps) {
+const SOLO_RAYA_LOCATION_INDEX: Array<{
+  label: string;
+  cityArea: CityArea;
+}> = [
+  { label: 'Kontraktor Banjarsari, Solo', cityArea: 'Kota Surakarta (Solo)' },
+  { label: 'Kontraktor Laweyan, Solo', cityArea: 'Kota Surakarta (Solo)' },
+  { label: 'Kontraktor Jebres & UNS', cityArea: 'Kota Surakarta (Solo)' },
+  { label: 'Kontraktor Manahan, Solo', cityArea: 'Kota Surakarta (Solo)' },
+  { label: 'Kontraktor Solo Baru (Grogol)', cityArea: 'Kab. Sukoharjo' },
+  { label: 'Kontraktor Kartasura', cityArea: 'Kab. Sukoharjo' },
+  { label: 'Kontraktor Baki, Sukoharjo', cityArea: 'Kab. Sukoharjo' },
+  { label: 'Kontraktor Sukoharjo Kota', cityArea: 'Kab. Sukoharjo' },
+  { label: 'Kontraktor Colomadu', cityArea: 'Kab. Karanganyar' },
+  { label: 'Kontraktor Palur & Jaten', cityArea: 'Kab. Karanganyar' },
+  { label: 'Kontraktor Karanganyar Kota', cityArea: 'Kab. Karanganyar' },
+  { label: 'Kontraktor Tawangmangu', cityArea: 'Kab. Karanganyar' },
+  { label: 'Kontraktor Boyolali Kota', cityArea: 'Kab. Boyolali' },
+  { label: 'Kontraktor Ngemplak & Bandara', cityArea: 'Kab. Boyolali' },
+  { label: 'Kontraktor Klaten Kota', cityArea: 'Kab. Klaten' },
+  { label: 'Kontraktor Sragen & Wonogiri', cityArea: 'Kab. Sragen' },
+];
+
+export function Footer({
+  onNavigate,
+  onOpenBrief,
+  onSelectCityArea,
+}: FooterProps) {
   return (
-    <footer className="bg-blueprint-dark border-t border-[#0F2C26] text-[#F8F7F4]">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        {/* Top CTA Banner */}
-        <div className="flex flex-col justify-between gap-6 rounded-3xl border border-white/15 bg-white/5 p-6 backdrop-blur-xs md:flex-row md:items-center md:p-8">
-          <div className="max-w-xl">
-            <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold tracking-wider text-[#6EE7B7] uppercase">
-              <ShieldCheck className="h-4 w-4" />
-              Siap Membangun di Solo Raya Tanpa Drama?
-            </span>
-            <h2 className="mt-2 text-2xl font-extrabold text-white sm:text-3xl">
-              Kirim Detail Rencana Bangunan, Dapatkan RAB Pembanding Terkurasi.
-            </h2>
-            <p className="mt-1.5 text-sm text-[#EAF3F0]/80">
-              Gratis konsultasi awal dan rekomendasi maksimal 3 kontraktor berstatus
-              Unggul di wilayah Surakarta, Sukoharjo, Karanganyar, Boyolali, Klaten,
-              Sragen, maupun Wonogiri.
-            </p>
+    <footer className="bg-white text-[#161B1A]">
+      {/* 1. BuildZoom 4-Column Location Directory Index */}
+      <div className="border-b border-[#E8C5B5] bg-white">
+        <div className="block-rail-frame px-4 py-14 sm:px-9 sm:py-16">
+          <h2 className="text-center text-2xl font-normal tracking-tight text-[#161B1A] sm:text-3xl">
+            Cari Kontraktor di <strong className="font-bold">Solo Raya</strong>
+          </h2>
+
+          <div className="mx-auto mt-8 grid max-w-5xl grid-cols-2 gap-x-6 gap-y-2.5 sm:grid-cols-4">
+            {SOLO_RAYA_LOCATION_INDEX.map((loc) => (
+              <button
+                key={loc.label}
+                type="button"
+                onClick={() => onSelectCityArea(loc.cityArea)}
+                className="text-left text-xs text-[#586360] transition-colors hover:text-[#C86432] hover:underline"
+              >
+                {loc.label}
+              </button>
+            ))}
           </div>
-          <button
-            type="button"
-            onClick={onOpenBrief}
-            className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#C86432] px-6 py-3.5 text-sm font-bold text-white shadow-md transition-colors hover:bg-[#B05326]"
-          >
-            <span>Ajukan Proyek Sekarang</span>
-            <ArrowRight className="h-4 w-4" />
-          </button>
+
+          <div className="mt-8 text-center">
+            <button
+              type="button"
+              onClick={() => {
+                onNavigate('discover');
+                setTimeout(() => {
+                  document
+                    .getElementById('direktori')
+                    ?.scrollIntoView({ behavior: 'smooth' });
+                }, 80);
+              }}
+              className="inline-flex items-center gap-2 rounded-lg border border-[#C86432] bg-white px-5 py-2.5 text-xs font-semibold text-[#C86432] transition-colors hover:bg-[#FDF1EB]"
+            >
+              <span>Jelajahi seluruh 7 kabupaten &amp; kota</span>
+            </button>
+          </div>
         </div>
+      </div>
 
-        {/* Footer Grid */}
-        <div className="mt-12 grid gap-8 border-t border-white/15 pt-10 md:grid-cols-12">
-          <div className="md:col-span-5">
-            <div className="flex items-center gap-2.5">
-              <span className="text-xl font-extrabold tracking-tight text-white">
-                OraNdobol
-              </span>
-              <span className="rounded-full border border-[#6EE7B7]/30 bg-[#0D8A62]/30 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#6EE7B7] uppercase">
-                Edisi Solo Raya
-              </span>
+      {/* 2. Light Architectural Footer (Block + BuildZoom Clean Editorial Style) */}
+      <div className="bg-[#F7F6F5]">
+        <div className="block-rail-frame px-4 py-12 sm:px-9 sm:py-14">
+          <div className="grid gap-10 md:grid-cols-12">
+            {/* Brand & CTA Column */}
+            <div className="md:col-span-4">
+              <div className="flex items-center gap-2">
+                <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#0F2C26] text-white">
+                  <ShieldCheck className="h-4 w-4 text-[#6EE7B7]" aria-hidden="true" />
+                </span>
+                <span className="text-base font-extrabold tracking-tight text-[#161B1A]">
+                  ORANDOBOL
+                </span>
+                <span className="font-mono text-[10px] font-semibold text-[#C86432]">
+                  by Solo Raya
+                </span>
+              </div>
+
+              <p className="mt-3 text-xs leading-relaxed text-[#586360]">
+                Platform kurasi forensik kontraktor, Studio RAB SNI, audit penawaran
+                baris demi baris, dan proteksi pembayaran termin escrow untuk wilayah
+                Eks-Karesidenan Surakarta.
+              </p>
+
+              <button
+                type="button"
+                onClick={onOpenBrief}
+                className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#161B1A] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#0F2C26]"
+              >
+                <span>Ajukan Proyek Gratis</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
             </div>
-            <p className="mt-3 max-w-md text-xs leading-relaxed text-[#EAF3F0]/75">
-              Platform direktori kontraktor terkurasi dan portofolio bangunan terverifikasi
-              untuk transparansi kualitas konstruksi dan kepastian anggaran di wilayah
-              Solo Raya. Membantu pemilik rumah &amp; tempat usaha memilih mitra bangun
-              yang amanah.
-            </p>
-            <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-[11px] font-medium text-[#EAF3F0]/85">
-              <span>Prototipe Startup Solo Raya · 14 Data Dummy Simulasi 2026</span>
-            </div>
-          </div>
 
-          <div className="md:col-span-3">
-            <h3 className="text-xs font-bold tracking-wider text-white uppercase">
-              Navigasi
-            </h3>
-            <ul className="mt-3 space-y-2 text-xs text-[#EAF3F0]/80">
-              <li>
-                <a href="#direktori" className="hover:text-white">
-                  Direktori Solo Raya (14 Kontraktor)
-                </a>
-              </li>
-              <li>
-                <a href="#portofolio-terbukti" className="hover:text-white">
-                  Portofolio &amp; Audit Fisik
-                </a>
-              </li>
-              <li>
-                <a href="#kalkulator-rab" className="hover:text-white">
-                  Kalkulator RAB SNI
-                </a>
-              </li>
-              <li>
-                <a href="#standar-verifikasi" className="hover:text-white">
-                  Standar Verifikasi 5 Lapis
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          <div className="md:col-span-4">
-            <h3 className="text-xs font-bold tracking-wider text-white uppercase">
-              Cakupan 7 Wilayah Solo Raya
-            </h3>
-            <ul className="mt-3 grid grid-cols-1 gap-2 text-xs text-[#EAF3F0]/80 sm:grid-cols-2">
-              {SOLO_RAYA_AREAS.map((city) => (
-                <li key={city} className="flex items-center gap-1.5">
-                  <MapPin className="h-3.5 w-3.5 shrink-0 text-[#C86432]" />
-                  <span>{city}</span>
+            {/* Links Column 1 */}
+            <div className="md:col-span-3">
+              <h3 className="font-mono text-[11px] font-bold tracking-wider text-[#161B1A] uppercase">
+                Workspace Produk
+              </h3>
+              <ul className="mt-3 space-y-2 text-xs text-[#586360]">
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('discover')}
+                    className="hover:text-[#C86432]"
+                  >
+                    Direktori &amp; Peta Audit Solo Raya
+                  </button>
                 </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('studio')}
+                    className="hover:text-[#C86432]"
+                  >
+                    Studio RAB &amp; Detektor Harga Ndobol
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('bids')}
+                    className="hover:text-[#C86432]"
+                  >
+                    Audit 3 Penawaran (Bid Leveling)
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('workspace')}
+                    className="hover:text-[#C86432]"
+                  >
+                    Workspace Proyek &amp; Escrow Termin
+                  </button>
+                </li>
+              </ul>
+            </div>
 
-        <div className="mt-10 flex flex-col justify-between gap-2 border-t border-white/10 pt-6 text-[11px] text-[#EAF3F0]/60 sm:flex-row">
-          <span>
-            © 2026 OraNdobol Solo Raya. Transparansi Kualitas &amp; Kepastian RAB.
-          </span>
-          <span>Data kontraktor pada prototipe ini bersifat simulasi/dummy.</span>
+            {/* Links Column 2 */}
+            <div className="md:col-span-3">
+              <h3 className="font-mono text-[11px] font-bold tracking-wider text-[#161B1A] uppercase">
+                Data &amp; Standar Audit
+              </h3>
+              <ul className="mt-3 space-y-2 text-xs text-[#586360]">
+                <li>Skor Anti-Ndobol (5 Dimensi Lapangan)</li>
+                <li>Riwayat PBG/IMB &amp; Valuasi Proyek</li>
+                <li>Ceklis 7-Poin Kontrak SPK Aman</li>
+                <li>Indeks Biaya Material SNI Solo Raya 2026</li>
+              </ul>
+            </div>
+
+            {/* Links Column 3 */}
+            <div className="md:col-span-2">
+              <h3 className="font-mono text-[11px] font-bold tracking-wider text-[#161B1A] uppercase">
+                Cakupan Area
+              </h3>
+              <ul className="mt-3 space-y-1.5 text-xs text-[#586360]">
+                <li>Kota Surakarta</li>
+                <li>Kab. Sukoharjo</li>
+                <li>Kab. Karanganyar</li>
+                <li>Kab. Boyolali</li>
+                <li>Kab. Klaten, Sragen, Wonogiri</li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="mt-10 flex flex-col justify-between gap-2 border-t border-[#E8C5B5] pt-6 text-[11px] text-[#586360] sm:flex-row">
+            <span>
+              © 2026 OraNdobol Solo Raya. Transparansi Kualitas, RAB &amp; Escrow
+              Konstruksi.
+            </span>
+            <span>Prototipe Startup · 14 Data Kontraktor Simulasi 2026</span>
+          </div>
         </div>
       </div>
     </footer>

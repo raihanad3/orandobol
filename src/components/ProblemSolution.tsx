@@ -1,126 +1,225 @@
-import { AlertTriangle, CheckCircle2, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Check, X } from 'lucide-react';
+import type { AppView } from '../types/contractor';
 
-const RISK_ITEMS = [
+interface ProblemSolutionProps {
+  onOpenBrief: () => void;
+  onNavigateView: (view: AppView) => void;
+}
+
+const COMPARISON_ROWS: Array<{
+  feature: string;
+  withOrandobol: boolean;
+  withoutOrandobol: boolean;
+}> = [
   {
-    title: 'Janji Harga Miring di Awal ("Banting Harga")',
-    desc: 'Menawarkan Rp 2,9 jt/m² di awal agar Anda langsung setor DP, padahal tidak masuk akal untuk spek SNI.',
+    feature: 'Rencanakan scope & estimasi biaya SNI secara real-time sebelum survei',
+    withOrandobol: true,
+    withoutOrandobol: false,
   },
   {
-    title: 'Biaya Siluman & Membengkak di Tengah Jalan',
-    desc: 'Pekerjaan belum 50% sudah minta tambah dana hingga +30% dengan alasan material naik atau gambar kurang jelas.',
+    feature: 'Langsung terhubung dengan 3 kontraktor Solo Raya yang lulus audit fisik',
+    withOrandobol: true,
+    withoutOrandobol: false,
   },
   {
-    title: 'Downgrade Diam-Diam Saat Pemilik Tidak di Lokasi',
-    desc: 'Besi tulangan Ø13 ditukar Ø10 banci, semen curah, atau pipa tipis yang baru terasa rusaknya 1 tahun kemudian.',
+    feature: 'Bandingkan penawaran RAB baris demi baris untuk menandai item hilang',
+    withOrandobol: true,
+    withoutOrandobol: false,
   },
   {
-    title: 'Susah Dihubungi & Tidak Ada Bukti Proyek Nyata',
-    desc: 'Hanya bermodal portofolio gambar 3D comotan internet; saat komplain pasca-serah terima, mandor dan pemilik usaha menghilang.',
+    feature: 'Didampingi kurator sipil lokal untuk cek merek besi SNI & mutu beton',
+    withOrandobol: true,
+    withoutOrandobol: false,
+  },
+  {
+    feature: 'Kendalikan biaya tambah lewat gerbang persetujuan Addendum tertulis',
+    withOrandobol: true,
+    withoutOrandobol: false,
+  },
+  {
+    feature: 'Pembayaran termin via escrow berbasis bukti foto + retensi 90 hari',
+    withOrandobol: true,
+    withoutOrandobol: false,
   },
 ];
 
-const GUARANTEE_ITEMS = [
-  {
-    title: 'RAB Itemized Terkunci Sebelum Teken Kontrak',
-    desc: 'Setiap merek besi, ketebalan hebel, tipe kabel, dan volume kerja tercantum detail sejak hari pertama tanpa celah biaya tersembunyi.',
-  },
-  {
-    title: 'Rekam Jejak Bangunan Fisik & Audit Selisih RAB',
-    desc: 'Setiap kontraktor menampilkan bangunan yang benar-benar sudah dibangun lengkap dengan foto lapangan dan selisih anggaran riil.',
-  },
-  {
-    title: 'Skor Anti-Ndobol & Testimoni Klien Terverifikasi',
-    desc: 'Penilaian dihimpun langsung dari wawancara pemilik rumah/usaha terdahulu yang nomor kontraknya tervalidasi kurator.',
-  },
-  {
-    title: 'Termin Berbasis Bukti Foto & Masa Retensi 90 Hari',
-    desc: 'Dana dicairkan per tahap progres yang lulus cek kualitas, ditambah dana jaminan 5% selama 90 hari setelah serah terima kunci.',
-  },
-];
-
-export function ProblemSolution() {
+export function ProblemSolution({
+  onOpenBrief,
+  onNavigateView,
+}: ProblemSolutionProps) {
   return (
-    <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-      <div className="mx-auto max-w-3xl text-center">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E6E2D8] bg-white px-3 py-1 text-xs font-bold tracking-wide text-[#0F2C26] uppercase">
-          Kenapa OraNdobol Hadir
-        </span>
-        <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[#161B1A] sm:text-4xl">
-          Akhiri Drama{' '}
-          <span className="font-serif font-normal italic text-[#C86432]">
-            Kontraktor Nakal
-          </span>{' '}
-          Sebelum Proyek Dimulai
-        </h2>
-        <p className="mt-3 text-base text-[#586360]">
-          Pemilik rumah dan pelaku usaha seharusnya tinggal memantau hasil yang rapi—bukan
-          stres mengurus tukang, nota palsu, atau bangunan mangkrak.
-        </p>
-      </div>
-
-      <div className="mt-10 grid gap-6 lg:grid-cols-2">
-        {/* Left: Risk Card */}
-        <div className="rounded-3xl border border-[#C23B3B]/20 bg-white p-6 shadow-xs sm:p-8">
-          <div className="flex items-center gap-3 border-b border-[#E6E2D8] pb-5">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FDF2F2] text-[#C23B3B]">
-              <ShieldAlert className="h-6 w-6" />
-            </div>
+    <>
+      {/* 1. Block Renovation Oversized Trust Metrics (2 White Cards x 2 Warm-Stone Inset Tiles) */}
+      <section className="border-b border-[#E8C5B5] bg-[#F7F6F5]">
+        <div className="block-rail-frame px-4 py-14 sm:px-9 sm:py-20">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <span className="font-mono text-[11px] font-bold tracking-wider text-[#C23B3B] uppercase">
-                Pola Lama Berisiko Tinggi
+              <span className="font-mono text-[11px] font-bold tracking-[0.14em] text-[#C86432] uppercase">
+                Terukur di Lapangan Solo Raya
               </span>
-              <h3 className="text-xl font-bold text-[#161B1A]">
-                Kontraktor Tanpa Verifikasi
-              </h3>
+              <h2 className="mt-2 text-2xl font-normal tracking-tight text-[#161B1A] sm:text-4xl">
+                Dipercaya ratusan pemilik rumah &amp; usaha
+              </h2>
             </div>
+            <button
+              type="button"
+              onClick={() => onNavigateView('bids')}
+              className="inline-flex shrink-0 self-start rounded-lg bg-[#DCD5CE] px-4 py-2.5 text-xs font-semibold text-[#161B1A] transition-colors hover:bg-[#CDC3B9] sm:self-auto"
+            >
+              Lihat studi kasus audit RAB
+            </button>
           </div>
 
-          <ul className="mt-6 space-y-4">
-            {RISK_ITEMS.map((item) => (
-              <li key={item.title} className="flex items-start gap-3">
-                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#C23B3B]" />
-                <div>
-                  <div className="text-sm font-bold text-[#161B1A]">{item.title}</div>
-                  <p className="mt-0.5 text-sm leading-relaxed text-[#586360]">
-                    {item.desc}
+          <div className="mt-8 grid gap-6 lg:grid-cols-2">
+            {/* Left White Metric Card */}
+            <div className="rounded-2xl border border-[#DCD5CE]/80 bg-white p-6 sm:p-8">
+              <h3 className="text-lg font-medium text-[#161B1A]">
+                Kepastian anggaran sebelum mulai
+              </h3>
+              <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                <div className="flex flex-col justify-between rounded-xl bg-[#EFEBE9] p-6">
+                  <div className="text-4xl font-normal tracking-tight text-[#C86432] tabular-nums sm:text-5xl">
+                    88%
+                  </div>
+                  <p className="mt-4 text-sm leading-relaxed text-[#586360]">
+                    proyek OraNdobol selesai dengan nol biaya tambahan di luar addendum
+                    tertulis
                   </p>
                 </div>
-              </li>
-            ))}
-          </ul>
-        </div>
 
-        {/* Right: OraNdobol Ecosystem Card */}
-        <div className="bg-blueprint-dark rounded-3xl border border-[#0F2C26] p-6 text-[#F8F7F4] shadow-[0_20px_44px_-16px_rgba(15,44,38,0.35)] sm:p-8">
-          <div className="flex items-center gap-3 border-b border-white/15 pb-5">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0D8A62] text-white">
-              <ShieldCheck className="h-6 w-6" />
+                <div className="flex flex-col justify-between rounded-xl bg-[#EFEBE9] p-6">
+                  <div className="text-4xl font-normal tracking-tight text-[#C86432] tabular-nums sm:text-5xl">
+                    96%
+                  </div>
+                  <p className="mt-4 text-sm leading-relaxed text-[#586360]">
+                    proyek bertahan dalam deviasi kurang dari 5% dari RAB awal terkunci
+                  </p>
+                </div>
+              </div>
             </div>
-            <div>
-              <span className="font-mono text-[11px] font-bold tracking-wider text-[#6EE7B7] uppercase">
-                Standar Ekosistem Terkurasi
-              </span>
-              <h3 className="text-xl font-bold text-white">
-                Jaminan Kontraktor OraNdobol
+
+            {/* Right White Metric Card */}
+            <div className="rounded-2xl border border-[#DCD5CE]/80 bg-white p-6 sm:p-8">
+              <h3 className="text-lg font-medium text-[#161B1A]">
+                Jaringan kontraktor teraudit &amp; akuntabel
               </h3>
+              <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                <div className="flex flex-col justify-between rounded-xl bg-[#EFEBE9] p-6">
+                  <div className="text-4xl font-normal tracking-tight text-[#C86432] tabular-nums sm:text-5xl">
+                    94%
+                  </div>
+                  <p className="mt-4 text-sm leading-relaxed text-[#586360]">
+                    pemilik rumah memberi rating 4 hingga 5 bintang untuk mitra terverifikasi
+                  </p>
+                </div>
+
+                <div className="flex flex-col justify-between rounded-xl bg-[#EFEBE9] p-6">
+                  <div className="text-4xl font-normal tracking-tight text-[#C86432] tabular-nums sm:text-5xl">
+                    90 Hr
+                  </div>
+                  <p className="mt-4 text-sm leading-relaxed text-[#586360]">
+                    masa retensi dana 5% pasca serah terima untuk jaminan bocor &amp; retak
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
-
-          <ul className="mt-6 space-y-4">
-            {GUARANTEE_ITEMS.map((item) => (
-              <li key={item.title} className="flex items-start gap-3">
-                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#4ADE80]" />
-                <div>
-                  <div className="text-sm font-bold text-white">{item.title}</div>
-                  <p className="mt-0.5 text-sm leading-relaxed text-[#EAF3F0]/80">
-                    {item.desc}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ul>
         </div>
-      </div>
-    </section>
+      </section>
+
+      {/* 2. Block Renovation Centered Razor-Clean With vs Without Comparison Table */}
+      <section className="border-b border-[#E8C5B5] bg-[#F7F6F5]">
+        <div className="block-rail-frame px-4 py-14 sm:px-9 sm:py-20">
+          <h2 className="text-2xl font-normal tracking-tight text-[#161B1A] sm:text-4xl">
+            Mengapa pemilik properti memilih OraNdobol
+          </h2>
+
+          <div className="mx-auto mt-10 max-w-4xl">
+            <div className="grid grid-cols-12 items-end border-b border-[#DCD5CE] pb-4 text-center">
+              <div className="col-span-6 text-left text-xs font-semibold tracking-wider text-[#586360] uppercase sm:col-span-8">
+                Standar Pengamanan Proyek
+              </div>
+              <div className="col-span-3 text-sm font-semibold text-[#161B1A] sm:col-span-2">
+                Dengan
+                <br />
+                OraNdobol
+              </div>
+              <div className="col-span-3 text-sm font-medium text-[#586360] sm:col-span-2">
+                Tanpa
+                <br />
+                OraNdobol
+              </div>
+            </div>
+
+            <ul className="divide-y divide-[#DCD5CE]">
+              {COMPARISON_ROWS.map((row) => (
+                <li
+                  key={row.feature}
+                  className="grid grid-cols-12 items-center py-5 text-sm"
+                >
+                  <div className="col-span-6 pr-3 leading-relaxed font-medium text-[#161B1A] sm:col-span-8 sm:pr-6">
+                    {row.feature}
+                  </div>
+                  <div className="col-span-3 flex justify-center sm:col-span-2">
+                    <span
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#FDF1EB] text-[#C86432]"
+                      aria-label="Tersedia dengan OraNdobol"
+                    >
+                      <Check className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
+                    </span>
+                  </div>
+                  <div className="col-span-3 flex justify-center sm:col-span-2">
+                    <span
+                      className="inline-flex h-7 w-7 items-center justify-center text-[#9A958F]"
+                      aria-label="Tidak tersedia tanpa OraNdobol"
+                    >
+                      <X className="h-4 w-4 stroke-[2]" aria-hidden="true" />
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. BuildZoom Asymmetric Editorial Consultant Callout */}
+      <section className="border-b border-[#E8C5B5] bg-white">
+        <div className="block-rail-frame px-4 py-14 sm:px-9 sm:py-20">
+          <div className="mx-auto grid max-w-5xl items-center gap-6 lg:grid-cols-12">
+            {/* Left Overlapping Editorial Typography Card */}
+            <div className="relative z-10 rounded-xl border border-[#EFEBE9] bg-white p-7 shadow-[0_20px_48px_-20px_rgba(15,44,38,0.18)] sm:p-10 lg:col-span-6 lg:-mr-16">
+              <p className="text-2xl leading-snug font-normal tracking-tight text-[#161B1A] sm:text-3xl">
+                Anda tidak akan menginvestasikan tabungan seumur hidup tanpa penasihat
+                keuangan. Jadi mengapa membangun tanpa kurator konstruksi?
+              </p>
+              <p className="mt-4 text-sm leading-relaxed text-[#586360]">
+                Tim kurator teknik sipil OraNdobol membantu membaca celah RAB, mengecek
+                sertifikat besi SNI di lapangan, hingga memastikan serah terima rapi tanpa
+                biaya kejutan.
+              </p>
+              <button
+                type="button"
+                onClick={onOpenBrief}
+                className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-[#C86432] transition-colors hover:text-[#B05326]"
+              >
+                <span>Konsultasi gratis dengan Kurator Solo Raya</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            {/* Right Architectural Photography */}
+            <div className="overflow-hidden rounded-xl bg-[#EFEBE9] lg:col-span-6">
+              <img
+                src="/images/project-minimalist-home.jpg"
+                alt="Konsultasi proyek rumah tinggal Solo Raya"
+                loading="lazy"
+                className="aspect-[16/10] w-full object-cover"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }

@@ -1,30 +1,39 @@
 import { useRef, useState } from 'react';
 import {
   ArrowLeftRight,
-  BadgeCheck,
+  ArrowUpRight,
   CheckCircle2,
-  ClipboardCheck,
-  ExternalLink,
-  MapPin,
-  Quote,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import { BEFORE_AFTER_CASES } from '../data/contractors';
+import { cn } from '../utils/cn';
 import { formatRabDelta, formatRupiahShort } from '../utils/format';
 
 interface BeforeAfterShowcaseProps {
   onOpenContractorById: (contractorId: string) => void;
 }
 
+type ViewMode = 'after' | 'before' | 'slider';
+
 export function BeforeAfterShowcase({
   onOpenContractorById,
 }: BeforeAfterShowcaseProps) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [viewMode, setViewMode] = useState<ViewMode>('after');
   const [sliderPos, setSliderPos] = useState(52);
   const [isDragging, setIsDragging] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const activeCase = BEFORE_AFTER_CASES[activeIndex];
   const delta = formatRabDelta(activeCase.rabInitial, activeCase.rabActual);
+
+  const handleStepCase = (direction: -1 | 1) => {
+    setActiveIndex(
+      (prev) => (prev + direction + BEFORE_AFTER_CASES.length) % BEFORE_AFTER_CASES.length,
+    );
+    setSliderPos(52);
+  };
 
   const updatePositionFromClientX = (clientX: number) => {
     const rect = containerRef.current?.getBoundingClientRect();
@@ -35,13 +44,14 @@ export function BeforeAfterShowcase({
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (viewMode !== 'slider') return;
     setIsDragging(true);
     e.currentTarget.setPointerCapture(e.pointerId);
     updatePositionFromClientX(e.clientX);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDragging) return;
+    if (!isDragging || viewMode !== 'slider') return;
     updatePositionFromClientX(e.clientX);
   };
 
@@ -54,242 +64,294 @@ export function BeforeAfterShowcase({
   return (
     <section
       id="portofolio-terbukti"
-      className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20"
+      className="border-b border-[#E8C5B5] bg-white"
     >
-      {/* Heading */}
-      <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-        <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E6E2D8] bg-white px-3 py-1 text-xs font-bold text-[#0F2C26]">
-            <ClipboardCheck className="h-3.5 w-3.5 text-[#C86432]" />
-            Bukti Bangunan Terverifikasi
-          </span>
-          <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[#161B1A] sm:text-4xl">
-            Bukan Sekadar Render 3D:{' '}
-            <span className="font-serif font-normal italic text-[#C86432]">
-              Bukti Lapangan &amp; Hasil Jadi
+      <div className="block-rail-frame px-4 py-14 sm:px-9 sm:py-20">
+        {/* BuildZoom-Style Header with Carousel Arrows */}
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <span className="font-mono text-[11px] font-bold tracking-[0.14em] text-[#C86432] uppercase">
+              Bukti Lapangan &amp; Audit Fisik
             </span>
-          </h2>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#586360] sm:text-base">
-            Geser pembanding di bawah untuk melihat transisi dari tahap struktur kasar
-            (saat inspeksi material berlangsung) hingga serah terima bangunan jadi.
-          </p>
+            <h2 className="mt-2 text-2xl font-normal tracking-tight text-[#161B1A] sm:text-4xl">
+              Proyek selesai bersama <strong className="font-bold">OraNdobol</strong>
+            </h2>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="mr-2 font-mono text-xs font-semibold text-[#586360] tabular-nums">
+              0{activeIndex + 1} / 0{BEFORE_AFTER_CASES.length}
+            </span>
+            <button
+              type="button"
+              onClick={() => handleStepCase(-1)}
+              aria-label="Proyek sebelumnya"
+              className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#DCD5CE] bg-white text-[#161B1A] transition-colors hover:border-[#0F2C26] hover:bg-[#F7F6F5]"
+            >
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => handleStepCase(1)}
+              aria-label="Proyek berikutnya"
+              className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#DCD5CE] bg-white text-[#161B1A] transition-colors hover:border-[#0F2C26] hover:bg-[#F7F6F5]"
+            >
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
         </div>
 
-        {/* Project Switcher Tabs */}
-        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Pilih proyek bukti">
-          {BEFORE_AFTER_CASES.map((item, idx) => {
-            const active = idx === activeIndex;
-            return (
+        {/* BuildZoom Top-Left BEFORE / AFTER / SLIDER Segmented Control Directly Above Card */}
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+          <div
+            className="inline-flex overflow-hidden rounded-lg border border-[#DCD5CE] bg-[#F7F6F5] p-0.5 text-xs font-bold tracking-wider uppercase"
+            role="tablist"
+            aria-label="Mode tampilan foto proyek"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewMode === 'before'}
+              onClick={() => setViewMode('before')}
+              className={cn(
+                'rounded-md px-4 py-2 transition-colors',
+                viewMode === 'before'
+                  ? 'bg-[#0F2C26] text-white'
+                  : 'text-[#586360] hover:text-[#161B1A]',
+              )}
+            >
+              Sebelum (Audit)
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewMode === 'after'}
+              onClick={() => setViewMode('after')}
+              className={cn(
+                'rounded-md px-4 py-2 transition-colors',
+                viewMode === 'after'
+                  ? 'bg-[#C86432] text-white'
+                  : 'text-[#586360] hover:text-[#161B1A]',
+              )}
+            >
+              Sesudah (Jadi)
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewMode === 'slider'}
+              onClick={() => setViewMode('slider')}
+              className={cn(
+                'inline-flex items-center gap-1.5 rounded-md px-4 py-2 transition-colors',
+                viewMode === 'slider'
+                  ? 'bg-[#161B1A] text-white'
+                  : 'text-[#586360] hover:text-[#161B1A]',
+              )}
+            >
+              <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Geser</span>
+            </button>
+          </div>
+
+          {/* Quick Project Dots / Names */}
+          <div className="flex flex-wrap gap-2">
+            {BEFORE_AFTER_CASES.map((item, idx) => (
               <button
                 key={item.id}
                 type="button"
-                role="tab"
-                aria-selected={active}
                 onClick={() => {
                   setActiveIndex(idx);
                   setSliderPos(52);
                 }}
-                className={`cursor-pointer rounded-xl border px-3.5 py-2 text-left text-xs font-bold transition-all ${
-                  active
-                    ? 'border-[#0F2C26] bg-[#0F2C26] text-white shadow-xs'
-                    : 'border-[#E6E2D8] bg-white text-[#586360] hover:border-[#0F2C26] hover:text-[#161B1A]'
-                }`}
+                className={cn(
+                  'rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors',
+                  idx === activeIndex
+                    ? 'border-[#0F2C26] bg-[#0F2C26] text-white'
+                    : 'border-[#DCD5CE] bg-white text-[#586360] hover:border-[#0F2C26] hover:text-[#161B1A]',
+                )}
               >
-                <div className="text-[10px] font-medium opacity-80">{item.category}</div>
-                <div>{item.projectTitle}</div>
+                {item.category}
               </button>
-            );
-          })}
+            ))}
+          </div>
         </div>
-      </div>
 
-      {/* Main Split Showcase */}
-      <div className="mt-8 grid items-stretch gap-6 lg:grid-cols-12">
-        {/* Interactive Slider Column */}
-        <div className="flex flex-col rounded-3xl border border-[#E6E2D8] bg-white p-3.5 shadow-xs lg:col-span-7">
-          <div
-            ref={containerRef}
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={handlePointerUp}
-            onPointerCancel={handlePointerUp}
-            className="relative aspect-[16/10] w-full cursor-ew-resize overflow-hidden rounded-2xl bg-[#161B1A] select-none touch-none"
-          >
-            {/* Base Layer: AFTER (Completed Verified Building) */}
-            <img
-              src={activeCase.afterImage}
-              alt={`${activeCase.projectTitle} setelah selesai`}
-              className="pointer-events-none h-full w-full object-cover"
-              draggable={false}
-            />
+        {/* Main Split Showcase Card (BuildZoom Clean Layout, Zero Cluttered Badges on Photo) */}
+        <article className="mt-3 overflow-hidden rounded-xl border border-[#DCD5CE] bg-white shadow-[0_18px_40px_-20px_rgba(15,44,38,0.14)]">
+          <div className="grid lg:grid-cols-12">
+            {/* Left: Crisp Architectural Photo or Drag Slider */}
+            <div className="flex flex-col border-b border-[#EFEBE9] lg:col-span-7 lg:border-r lg:border-b-0">
+              <div
+                ref={containerRef}
+                onPointerDown={handlePointerDown}
+                onPointerMove={handlePointerMove}
+                onPointerUp={handlePointerUp}
+                onPointerCancel={handlePointerUp}
+                className={cn(
+                  'relative aspect-[16/10] w-full overflow-hidden bg-[#161B1A] select-none',
+                  viewMode === 'slider' && 'cursor-ew-resize touch-none',
+                )}
+              >
+                {viewMode === 'after' && (
+                  <img
+                    src={activeCase.afterImage}
+                    alt={`${activeCase.projectTitle} hasil jadi terverifikasi`}
+                    className="h-full w-full object-cover"
+                    draggable={false}
+                  />
+                )}
 
-            {/* Clipped Layer: BEFORE (Field Audit Construction Stage) */}
-            <img
-              src={activeCase.beforeImage}
-              alt={`${activeCase.projectTitle} saat audit konstruksi lapangan`}
-              style={{ clipPath: `inset(0 ${100 - sliderPos}% 0 0)` }}
-              className="pointer-events-none absolute inset-0 h-full w-full object-cover"
-              draggable={false}
-            />
+                {viewMode === 'before' && (
+                  <img
+                    src={activeCase.beforeImage}
+                    alt={`${activeCase.projectTitle} tahap konstruksi lapangan`}
+                    className="h-full w-full object-cover"
+                    draggable={false}
+                  />
+                )}
 
-            {/* Divider Line & Handle */}
-            <div
-              style={{ left: `${sliderPos}%` }}
-              className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-white shadow-[0_0_12px_rgba(0,0,0,0.45)]"
-            >
-              <div className="absolute top-1/2 left-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-[#C86432] text-white shadow-lg">
-                <ArrowLeftRight className="h-4 w-4" />
+                {viewMode === 'slider' && (
+                  <>
+                    <img
+                      src={activeCase.afterImage}
+                      alt={`${activeCase.projectTitle} setelah selesai`}
+                      className="pointer-events-none h-full w-full object-cover"
+                      draggable={false}
+                    />
+                    <img
+                      src={activeCase.beforeImage}
+                      alt={`${activeCase.projectTitle} saat audit konstruksi lapangan`}
+                      style={{ clipPath: `inset(0 ${100 - sliderPos}% 0 0)` }}
+                      className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+                      draggable={false}
+                    />
+                    <div
+                      style={{ left: `${sliderPos}%` }}
+                      className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-white shadow-[0_0_12px_rgba(0,0,0,0.45)]"
+                    >
+                      <div className="absolute top-1/2 left-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-[#C86432] text-white shadow-lg">
+                        <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
+
+              {/* Clean Footer Strip Below Photo (Never Overlaps Image) */}
+              <div className="flex flex-col justify-between gap-2 bg-[#F7F6F5] px-5 py-3 text-xs text-[#586360] sm:flex-row sm:items-center">
+                <span>
+                  {viewMode === 'before'
+                    ? activeCase.beforeCaption
+                    : viewMode === 'after'
+                      ? activeCase.afterCaption
+                      : `Kiri: Konstruksi (${sliderPos}%) · Kanan: Hasil Jadi`}
+                </span>
+                {viewMode === 'slider' ? (
+                  <input
+                    type="range"
+                    min={6}
+                    max={94}
+                    value={sliderPos}
+                    onChange={(e) => setSliderPos(Number(e.target.value))}
+                    aria-label="Geser pembanding foto konstruksi dan hasil akhir"
+                    className="orandobol-range w-36"
+                  />
+                ) : (
+                  <span className="shrink-0 font-mono text-[11px] font-semibold text-[#0F2C26]">
+                    Audit ID: {activeCase.auditId}
+                  </span>
+                )}
               </div>
             </div>
 
-            {/* Top Left / Right State Labels */}
-            <div className="pointer-events-none absolute top-3 left-3 rounded-full bg-[#161B1A]/85 px-3 py-1 text-[11px] font-bold text-white backdrop-blur-xs">
-              Progres Konstruksi (Audit Lapangan)
-            </div>
-            <div className="pointer-events-none absolute top-3 right-3 rounded-full bg-[#0D8A62]/92 px-3 py-1 text-[11px] font-bold text-white backdrop-blur-xs">
-              Hasil Akhir Terverifikasi
-            </div>
-          </div>
-
-          {/* Captions + Accessible Keyboard Range Control */}
-          <div className="mt-3 flex flex-col gap-2 px-1 sm:flex-row sm:items-center sm:justify-between">
-            <div className="text-xs text-[#586360]">
-              <span className="font-semibold text-[#161B1A]">Kiri:</span>{' '}
-              {activeCase.beforeCaption}
-            </div>
-            <div className="text-xs text-[#586360] sm:text-right">
-              <span className="font-semibold text-[#0D8A62]">Kanan:</span>{' '}
-              {activeCase.afterCaption}
-            </div>
-          </div>
-
-          <div className="mt-3 flex items-center gap-3 rounded-xl bg-[#F8F7F4] px-3.5 py-2">
-            <span className="text-[11px] font-bold text-[#586360]">Geser Perbandingan</span>
-            <input
-              type="range"
-              min={6}
-              max={94}
-              value={sliderPos}
-              onChange={(e) => setSliderPos(Number(e.target.value))}
-              aria-label="Geser pembanding foto konstruksi dan hasil akhir"
-              className="orandobol-range flex-1"
-            />
-            <span className="font-mono text-xs font-bold text-[#0F2C26]">
-              {sliderPos}%
-            </span>
-          </div>
-        </div>
-
-        {/* Audit Report Panel */}
-        <div className="flex flex-col justify-between rounded-3xl border border-[#E6E2D8] bg-white p-6 shadow-xs lg:col-span-5">
-          <div>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6E2D8] pb-4">
+            {/* Right: BuildZoom Clean Project Metadata + Client Quote */}
+            <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-5">
               <div>
-                <span className="font-mono text-[11px] font-bold text-[#0D8A62] uppercase">
-                  Laporan Audit Fisik · {activeCase.auditId}
-                </span>
-                <h3 className="mt-0.5 text-xl font-extrabold text-[#161B1A]">
+                <h3 className="text-xl font-bold text-[#161B1A]">
                   {activeCase.projectTitle}
                 </h3>
-                <p className="mt-1 flex items-center gap-1.5 text-xs text-[#586360]">
-                  <MapPin className="h-3.5 w-3.5 text-[#C86432]" />
-                  <span>
-                    {activeCase.location} · {activeCase.areaM2} m² · Selesai{' '}
-                    {activeCase.yearCompleted}
-                  </span>
-                </p>
-              </div>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#EAF3F0] px-2.5 py-1 text-[11px] font-bold text-[#0D8A62]">
-                <BadgeCheck className="h-3.5 w-3.5" />
-                Tervalidasi
-              </span>
-            </div>
 
-            {/* RAB & Timeline Comparison Grid */}
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              <div className="rounded-2xl border border-[#E6E2D8] bg-[#F8F7F4] p-3">
-                <div className="text-[11px] font-semibold text-[#586360]">
-                  RAB Awal Kontrak
-                </div>
-                <div className="mt-0.5 font-mono text-base font-bold text-[#161B1A]">
-                  {formatRupiahShort(activeCase.rabInitial)}
-                </div>
-              </div>
-              <div className="rounded-2xl border border-[#0D8A62]/25 bg-[#EAF3F0]/60 p-3">
-                <div className="text-[11px] font-semibold text-[#0F2C26]">
-                  Realisasi Akhir
-                </div>
-                <div className="mt-0.5 font-mono text-base font-bold text-[#0D8A62]">
-                  {formatRupiahShort(activeCase.rabActual)}
-                </div>
-              </div>
-            </div>
+                {/* Structured BuildZoom Key-Value Specs */}
+                <dl className="mt-4 space-y-1.5 border-b border-[#EFEBE9] pb-4 text-sm">
+                  <div className="flex flex-wrap gap-1.5">
+                    <dt className="font-semibold text-[#161B1A]">Klien:</dt>
+                    <dd className="text-[#586360]">{activeCase.clientName}</dd>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    <dt className="font-semibold text-[#161B1A]">Kontraktor:</dt>
+                    <dd>
+                      <button
+                        type="button"
+                        onClick={() => onOpenContractorById(activeCase.contractorId)}
+                        className="font-semibold text-[#C86432] underline decoration-[#C86432]/50 underline-offset-4 hover:text-[#B05326]"
+                      >
+                        {activeCase.contractorName}
+                      </button>
+                    </dd>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    <dt className="font-semibold text-[#161B1A]">Lokasi:</dt>
+                    <dd className="text-[#586360]">
+                      {activeCase.location} ({activeCase.areaM2} m² ·{' '}
+                      {activeCase.yearCompleted})
+                    </dd>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    <dt className="font-semibold text-[#161B1A]">Anggaran:</dt>
+                    <dd className="font-mono font-bold text-[#0F2C26] tabular-nums">
+                      {formatRupiahShort(activeCase.rabActual)}{' '}
+                      <span className="font-sans text-xs font-semibold text-[#0D8A62]">
+                        ({delta.label} dari RAB {formatRupiahShort(activeCase.rabInitial)})
+                      </span>
+                    </dd>
+                  </div>
+                </dl>
 
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#F8F7F4] px-3.5 py-2 text-xs">
-              <span className="font-semibold text-[#586360]">
-                Deviasi Anggaran:{' '}
-                <strong className="font-mono text-[#0D8A62]">{delta.label}</strong>
-              </span>
-              <span className="font-semibold text-[#586360]">
-                Durasi:{' '}
-                <strong className="font-mono text-[#0F2C26]">
-                  {activeCase.actualMonths} / {activeCase.targetMonths} bln
-                </strong>
-              </span>
-            </div>
+                {/* Client Testimonial Quote */}
+                <blockquote className="mt-4 text-sm leading-relaxed text-[#586360]">
+                  &ldquo;{activeCase.clientQuote}&rdquo;
+                </blockquote>
 
-            {/* Verified Materials */}
-            <div className="mt-5">
-              <div className="text-xs font-bold tracking-wider text-[#586360] uppercase">
-                Pemeriksaan Material Terpasang
-              </div>
-              <ul className="mt-2.5 space-y-2">
-                {activeCase.materialAudits.map((mat) => (
-                  <li
-                    key={mat.component}
-                    className="flex items-start gap-2 rounded-xl border border-[#E6E2D8]/80 px-3 py-2 text-xs"
-                  >
-                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0D8A62]" />
-                    <div>
-                      <span className="font-bold text-[#161B1A]">{mat.component}:</span>{' '}
-                      <span className="text-[#586360]">{mat.spec}</span>
+                {/* Compact Verified Material Specs */}
+                <div className="mt-5 space-y-1.5">
+                  <div className="text-[11px] font-bold tracking-wider text-[#586360] uppercase">
+                    Material Terverifikasi Lapangan
+                  </div>
+                  {activeCase.materialAudits.map((mat) => (
+                    <div
+                      key={mat.component}
+                      className="flex items-start gap-2 text-xs text-[#586360]"
+                    >
+                      <CheckCircle2
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0D8A62]"
+                        aria-hidden="true"
+                      />
+                      <span>
+                        <strong className="text-[#161B1A]">{mat.component}:</strong>{' '}
+                        {mat.spec}
+                      </span>
                     </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Client Quote */}
-            <div className="mt-5 rounded-2xl border border-[#E6E2D8] bg-[#FDF1EB]/55 p-3.5">
-              <div className="flex items-start gap-2">
-                <Quote className="mt-0.5 h-4 w-4 shrink-0 text-[#C86432]" />
-                <div>
-                  <p className="text-xs leading-relaxed font-medium text-[#161B1A] italic">
-                    &ldquo;{activeCase.clientQuote}&rdquo;
-                  </p>
-                  <p className="mt-1 text-[11px] font-bold text-[#586360]">
-                    — {activeCase.clientName}
-                  </p>
+                  ))}
                 </div>
+              </div>
+
+              {/* Clean Footer Action */}
+              <div className="mt-6 flex items-center justify-between gap-3 border-t border-[#EFEBE9] pt-4">
+                <span className="text-xs text-[#586360]">
+                  Kurator: <strong className="text-[#161B1A]">{activeCase.inspectorName}</strong>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onOpenContractorById(activeCase.contractorId)}
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#0F2C26] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#174037]"
+                >
+                  <span>Buka Dossier</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
               </div>
             </div>
           </div>
-
-          {/* Footer CTA */}
-          <div className="mt-5 flex items-center justify-between gap-3 border-t border-[#E6E2D8] pt-4">
-            <div className="text-[11px] text-[#586360]">
-              Kurator: <strong className="text-[#161B1A]">{activeCase.inspectorName}</strong>
-            </div>
-            <button
-              type="button"
-              onClick={() => onOpenContractorById(activeCase.contractorId)}
-              className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-[#0F2C26] px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-[#174037]"
-            >
-              <span>Profil Kontraktor</span>
-              <ExternalLink className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        </div>
+        </article>
       </div>
     </section>
   );

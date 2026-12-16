@@ -1,3 +1,5 @@
+export type AppView = 'discover' | 'studio' | 'bids' | 'workspace';
+
 export type ProjectCategory =
   | 'Rumah Tinggal'
   | 'Kafe & Resto'
@@ -107,6 +109,35 @@ export interface Contractor {
   legalChecks: LegalVerification[];
 }
 
+export interface PermitRecord {
+  permitNo: string;
+  projectName: string;
+  district: string;
+  category: ProjectCategory;
+  year: number;
+  valuationIdr: number;
+  rabDeltaLabel: string;
+  status: 'Selesai Teraudit' | 'Dalam Retensi' | 'Catatan Sengketa';
+}
+
+export interface SpkCheckPoint {
+  id: string;
+  title: string;
+  detail: string;
+  passed: boolean;
+}
+
+export interface ContractorForensics {
+  contractorId: string;
+  percentileRank: number;
+  topPercentLabel: string;
+  yearlyActivity: Array<{ year: string; projects: number }>;
+  valuationBuckets: Array<{ label: string; count: number }>;
+  spkPassedCount: number;
+  spkChecks: SpkCheckPoint[];
+  permits: PermitRecord[];
+}
+
 export interface BeforeAfterCase {
   id: string;
   contractorId: string;
@@ -140,6 +171,27 @@ export interface VerificationStage {
 }
 
 export type RabTier = 'ekonomis' | 'menengah' | 'premium';
+
+export type ArchitectureStyleId =
+  | 'tropis-jawa'
+  | 'minimalis-fungsional'
+  | 'komersial-hangat';
+
+export interface StudioMaterialSpecs {
+  struktur: RabTier;
+  dinding: RabTier;
+  lantai: RabTier;
+  kusenSanitair: RabTier;
+}
+
+export interface StudioScopeConfig {
+  category: ProjectCategory;
+  city: CityArea;
+  areaM2: number;
+  floors: 1 | 2 | 3;
+  stylePreset: ArchitectureStyleId;
+  specs: StudioMaterialSpecs;
+}
 
 export interface RabCalculatorInput {
   category: ProjectCategory;
@@ -177,4 +229,69 @@ export interface RabEstimateResult {
   breakdown: RabBreakdownItem[];
   milestones: EscrowMilestone[];
   retentionAmount: number;
+}
+
+export type BidItemFlag = 'sesuai' | 'waspada' | 'celah_hilang' | 'downgrade';
+
+export interface BidLineQuote {
+  contractorId: string;
+  amount: number | null;
+  specSummary: string;
+  flag: BidItemFlag;
+  curatorNote?: string;
+  estimatedHiddenCost: number;
+}
+
+export interface BidLevelingRow {
+  id: string;
+  workPackage: string;
+  description: string;
+  benchmarkMin: number;
+  benchmarkMax: number;
+  quotes: Record<string, BidLineQuote>;
+}
+
+export interface BidProposalMeta {
+  contractorId: string;
+  durationMonths: number;
+  warrantyLabel: string;
+  paymentTermsLabel: string;
+  curatorSummary: string;
+  recommended: boolean;
+  blocked: boolean;
+}
+
+export interface WorkspaceMilestone {
+  id: string;
+  stage: string;
+  title: string;
+  percentage: number;
+  amount: number;
+  status: 'released' | 'awaiting_approval' | 'disputed' | 'locked';
+  targetDate: string;
+  releasedDate?: string;
+  inspectorName: string;
+  evidencePhoto: string;
+  evidenceCaption: string;
+  materialChecks: Array<{ label: string; spec: string; passed: boolean }>;
+}
+
+export interface ChangeOrderRequest {
+  id: string;
+  code: string;
+  title: string;
+  requestedBy: string;
+  reason: string;
+  requestedAmount: number;
+  fairMarketRange: string;
+  curatorNote: string;
+  status: 'pending' | 'approved' | 'rejected';
+}
+
+export interface PunchListItem {
+  id: string;
+  area: string;
+  item: string;
+  standard: string;
+  checked: boolean;
 }

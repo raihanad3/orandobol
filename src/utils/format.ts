@@ -1,9 +1,11 @@
 import type {
+  ArchitectureStyleId,
   CityArea,
   ProjectCategory,
   RabCalculatorInput,
   RabEstimateResult,
   RabTier,
+  StudioScopeConfig,
 } from '../types/contractor';
 
 /**
@@ -89,29 +91,33 @@ const FLOOR_MULTIPLIER: Record<1 | 2 | 3, number> = {
   3: 1.14,
 };
 
-/**
- * Compute realistic Solo Raya construction RAB estimate, red-flag "ndobol" threshold,
- * component cost distribution, and 5-milestone protected escrow schedule.
- */
-export function calculateRabEstimate(input: RabCalculatorInput): RabEstimateResult {
-  const tierBase = BASE_PER_M2_BY_TIER[input.tier];
-  const multiplier =
-    CATEGORY_MULTIPLIER[input.category] *
-    CITY_MULTIPLIER[input.city] *
-    FLOOR_MULTIPLIER[input.floors];
+const STYLE_MULTIPLIER: Record<ArchitectureStyleId, number> = {
+  'tropis-jawa': 1.05,
+  'minimalis-fungsional': 1.0,
+  'komersial-hangat': 1.08,
+};
 
-  const minPerM2 = Math.round((tierBase.min * multiplier) / 50_000) * 50_000;
-  const maxPerM2 = Math.round((tierBase.max * multiplier) / 50_000) * 50_000;
+const TIER_WEIGHT_SCORE: Record<RabTier, number> = {
+  ekonomis: 0,
+  menengah: 1,
+  premium: 2,
+};
+
+function buildEstimateFromPerM2(
+  minPerM2: number,
+  maxPerM2: number,
+  areaM2: number,
+  floors: 1 | 2 | 3,
+): RabEstimateResult {
   const avgPerM2 = Math.round((minPerM2 + maxPerM2) / 2);
-
-  const minTotal = minPerM2 * input.areaM2;
-  const maxTotal = maxPerM2 * input.areaM2;
-  const avgTotal = avgPerM2 * input.areaM2;
+  const minTotal = minPerM2 * areaM2;
+  const maxTotal = maxPerM2 * areaM2;
+  const avgTotal = avgPerM2 * areaM2;
 
   // Quotes >18% below minimum realistic SNI cost indicate high risk of spec downgrade or hidden fees
   const redFlagThreshold = Math.round(minTotal * 0.82);
 
-  const baseMonths = input.areaM2 / 34 + (input.floors - 1) * 1.4;
+  const baseMonths = areaM2 / 34 + (floors - 1) * 1.4;
   const estimatedMonthsMin = Math.max(3, Math.round(baseMonths));
   const estimatedMonthsMax = estimatedMonthsMin + 2;
 
@@ -125,7 +131,7 @@ export function calculateRabEstimate(input: RabCalculatorInput): RabEstimateResu
     {
       label: 'Arsitektur & Finishing',
       percentage: 30,
-      amount: Math.round(avgTotal * 0.30),
+      amount: Math.round(avgTotal * 0.3),
       color: '#C86432',
     },
     {
@@ -202,4 +208,71 @@ export function calculateRabEstimate(input: RabCalculatorInput): RabEstimateResu
     milestones,
     retentionAmount,
   };
+}
+
+/**
+ * Compute realistic Solo Raya construction RAB estimate from simple tier input.
+ */
+export function calculateRabEstimate(input: RabCalculatorInput): RabEstimateResult {
+  const tierBase = BASE_PER_M2_BY_TIER[input.tier];
+  const multiplier =
+    CATEGORY_MULTIPLIER[input.category] *
+    CITY_MULTIPLIER[input.city] *
+    FLOOR_MULTIPLIER[input.floors];
+
+  const minPerM2 = Math.round((tierBase.min * multiplier) / 50_000) * 50_000;
+  const maxPerM2 = Math.round((tierBase.max * multiplier) / 50_000) * 50_000;
+
+  return buildEstimateFromPerM2(minPerM2, maxPerM2, input.areaM2, input.floors);
+}
+
+/**
+ * Compute granular Block Renovation Studio RAB estimate incorporating
+ * architectural style and 4 independent material specification levels.
+ */
+export function calculateStudioEstimate(config: StudioScopeConfig): RabEstimateResult {
+  const weightedTierIndex =
+    TIER_WEIGHT_SCORE[config.specs.struktur] * 0.34 +
+    TIER_WEIGHT_SCORE[config.specs.dinding] * 0.22 +
+    TIER_WEIGHT_SCORE[config.specs.lantai] * 0.24 +
+    TIER_WEIGHT_SCORE[config.specs.kusenSanitair] * 0.2;
+
+  // Interpolate smoothly between ekonomis (0), menengah (1), and premium (2)
+  const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+  const baseMin =
+    weightedTierIndex <= 1
+      ? lerp(
+          BASE_PER_M2_BY_TIER.ekonomis.min,
+          BASE_PER_M2_BY_TIER.menengah.min,
+          weightedTierIndex,
+        )
+      : lerp(
+          BASE_PER_M2_BY_TIER.menengah.min,
+          BASE_PER_M2_BY_TIER.premium.min,
+          weightedTierIndex - 1,
+        );
+
+  const baseMax =
+    weightedTierIndex <= 1
+      ? lerp(
+          BASE_PER_M2_BY_TIER.ekonomis.max,
+          BASE_PER_M2_BY_TIER.menengah.max,
+          weightedTierIndex,
+        )
+      : lerp(
+          BASE_PER_M2_BY_TIER.menengah.max,
+          BASE_PER_M2_BY_TIER.premium.max,
+          weightedTierIndex - 1,
+        );
+
+  const multiplier =
+    CATEGORY_MULTIPLIER[config.category] *
+    CITY_MULTIPLIER[config.city] *
+    FLOOR_MULTIPLIER[config.floors] *
+    STYLE_MULTIPLIER[config.stylePreset];
+
+  const minPerM2 = Math.round((baseMin * multiplier) / 50_000) * 50_000;
+  const maxPerM2 = Math.round((baseMax * multiplier) / 50_000) * 50_000;
+
+  return buildEstimateFromPerM2(minPerM2, maxPerM2, config.areaM2, config.floors);
 }

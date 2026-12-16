@@ -5,7 +5,13 @@
   --font-serif: 'Instrument Serif', Georgia, serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-  --color-alabaster: #F8F7F4;
+  /* OraNdobol x Block Renovation Warm-Neutral Palette */
+  --color-alabaster: #F7F6F5;
+  --color-stone-warm: #EFEBE9;
+  --color-sand-panel: #E9E6DD;
+  --color-taupe-btn: #CDC3B9;
+  --color-hairline-blush: #E8C5B5;
+  --color-border-warm: #DCD5CE;
   --color-ink: #161B1A;
   --color-slate-muted: #586360;
   --color-pine: #0F2C26;
@@ -16,47 +22,105 @@
   --color-terracotta-soft: #FDF1EB;
   --color-emerald-verified: #0D8A62;
   --color-crimson-risk: #C23B3B;
-  --color-border-warm: #E6E2D8;
+  --color-amber-warn: #D97706;
+
+  --ease-spring-soft: linear(
+    0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%,
+    1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%,
+    1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%,
+    0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1
+  );
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
-    background-color: #F8F7F4;
+    background-color: #F7F6F5;
     color: #161B1A;
   }
 
   body {
     overflow-x: hidden;
+    background-color: #F7F6F5;
+  }
+
+  button:not(:disabled),
+  a[href] {
+    cursor: pointer;
   }
 }
 
-.bg-architectural-grid {
-  background-color: #F8F7F4;
-  background-image:
-    linear-gradient(to right, rgba(15, 44, 38, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 44, 38, 0.045) 1px, transparent 1px),
-    linear-gradient(to right, rgba(200, 100, 50, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(200, 100, 50, 0.03) 1px, transparent 1px);
-  background-size: 48px 48px, 48px 48px, 192px 192px, 192px 192px;
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Block Renovation Signature Architectural Hairline Frame */
+.block-rail-frame {
+  max-width: 1400px;
+  margin-inline: auto;
+  border-inline: 1px solid #E8C5B5;
+}
+
+@media (max-width: 640px) {
+  .block-rail-frame {
+    border-inline: 0;
+  }
+}
+
+.block-section-rule {
+  border-top: 1px solid #E8C5B5;
 }
 
 .bg-blueprint-dark {
   background-color: #0F2C26;
   background-image:
-    linear-gradient(to right, rgba(248, 247, 244, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(248, 247, 244, 0.045) 1px, transparent 1px);
-  background-size: 44px 44px;
+    linear-gradient(to right, rgba(248, 247, 244, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(248, 247, 244, 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
 }
 
-/* Custom Range Slider for RAB Calculator */
+/* Native HTML <dialog> modal scroll containment & backdrop */
+dialog.orandobol-dialog {
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  max-width: min(100vw - 1.5rem, 72rem);
+  max-height: 92dvh;
+  overflow: visible;
+}
+
+dialog.orandobol-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.orandobol-dialog::backdrop {
+  background: rgba(15, 44, 38, 0.58);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Responsive data tables with container queries & sticky headers */
+.orandobol-table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+}
+
+.orandobol-table-wrapper table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+/* Custom Range Slider */
 input[type='range'].orandobol-range {
   -webkit-appearance: none;
   appearance: none;
-  height: 8px;
+  height: 6px;
   border-radius: 999px;
-  background: #E6E2D8;
+  background: #DCD5CE;
   outline: none;
   cursor: pointer;
 }
@@ -64,61 +128,36 @@ input[type='range'].orandobol-range {
 input[type='range'].orandobol-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   background: #C86432;
   border: 3px solid #FFFFFF;
-  box-shadow: 0 2px 8px rgba(15, 44, 38, 0.28);
+  box-shadow: 0 2px 8px rgba(15, 44, 38, 0.24);
   cursor: grab;
   transition: transform 0.15s ease, background-color 0.15s ease;
 }
 
 input[type='range'].orandobol-range::-webkit-slider-thumb:hover {
-  transform: scale(1.1);
+  transform: scale(1.08);
   background: #B05326;
 }
 
-input[type='range'].orandobol-range::-webkit-slider-thumb:active {
-  cursor: grabbing;
-  transform: scale(1.05);
-}
-
 input[type='range'].orandobol-range::-moz-range-thumb {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   background: #C86432;
   border: 3px solid #FFFFFF;
-  box-shadow: 0 2px 8px rgba(15, 44, 38, 0.28);
+  box-shadow: 0 2px 8px rgba(15, 44, 38, 0.24);
   cursor: grab;
 }
 
-/* Modal & Drawer transitions */
-@keyframes fadeInBackdrop {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes modalSlideUp {
-  from {
-    opacity: 0;
-    transform: translateY(16px) scale(0.985);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
+/* Tray transitions */
 @keyframes traySlideUp {
   from {
     opacity: 0;
-    transform: translateY(24px);
+    transform: translateY(20px);
   }
   to {
     opacity: 1;
@@ -126,14 +165,16 @@ input[type='range'].orandobol-range::-moz-range-thumb {
   }
 }
 
-.animate-backdrop {
-  animation: fadeInBackdrop 0.2s ease-out forwards;
-}
-
-.animate-modal {
-  animation: modalSlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
 .animate-tray {
-  animation: traySlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: traySlideUp 0.24s var(--ease-spring-soft) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-tray {
+    animation: none;
+  }
 }

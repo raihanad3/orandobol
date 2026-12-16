@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -9,14 +9,18 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import { toast } from 'sonner';
 import { CONTRACTORS, SOLO_RAYA_AREAS } from '../data/contractors';
 import type { CityArea, ProjectCategory } from '../types/contractor';
+import { NativeDialog } from './ui/NativeDialog';
 
 interface ProjectBriefModalProps {
   isOpen: boolean;
   preselectedContractorId: string | null;
   defaultCategory?: ProjectCategory;
   defaultCity?: CityArea;
+  defaultAreaM2?: number;
+  studioScopeSummary?: string | null;
   onClose: () => void;
 }
 
@@ -28,26 +32,57 @@ const CATEGORIES: ProjectCategory[] = [
   'Renovasi',
 ];
 
-export function ProjectBriefModal({
-  isOpen,
+const ELIGIBLE_CONTRACTORS = CONTRACTORS.filter(
+  (c) => c.qualityTier !== 'buruk',
+);
+
+export function ProjectBriefModal(props: ProjectBriefModalProps) {
+  const formKey = `${props.preselectedContractorId ?? 'auto'}-${props.defaultCategory ?? ''}-${props.defaultCity ?? ''}-${props.defaultAreaM2 ?? 150}-${props.studioScopeSummary ?? ''}`;
+
+  return (
+    <NativeDialog
+      open={props.isOpen}
+      onClose={props.onClose}
+      ariaLabelledBy="brief-modal-title"
+      className="max-w-2xl"
+    >
+      {props.isOpen ? <ProjectBriefContent key={formKey} {...props} /> : null}
+    </NativeDialog>
+  );
+}
+
+function ProjectBriefContent({
   preselectedContractorId,
   defaultCategory = 'Rumah Tinggal',
   defaultCity = 'Kota Surakarta (Solo)',
+  defaultAreaM2 = 150,
+  studioScopeSummary = null,
   onClose,
 }: ProjectBriefModalProps) {
+  const hasValidPreselected = Boolean(
+    preselectedContractorId &&
+      ELIGIBLE_CONTRACTORS.some((c) => c.id === preselectedContractorId),
+  );
+
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [submittedCode, setSubmittedCode] = useState<string | null>(null);
 
   // Step 1 fields
   const [category, setCategory] = useState<ProjectCategory>(defaultCategory);
   const [city, setCity] = useState<CityArea>(defaultCity);
-  const [areaM2, setAreaM2] = useState<string>('150');
+  const [areaM2, setAreaM2] = useState<string>(String(defaultAreaM2));
   const [targetStart, setTargetStart] = useState<string>('1–2 Bulan ke Depan');
-  const [notes, setNotes] = useState<string>('');
+  const [notes, setNotes] = useState<string>(studioScopeSummary ?? '');
 
   // Step 2 fields
-  const [curatorAutoPick, setCuratorAutoPick] = useState<boolean>(false);
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [curatorAutoPick, setCuratorAutoPick] = useState<boolean>(
+    !hasValidPreselected,
+  );
+  const [selectedIds, setSelectedIds] = useState<string[]>(
+    hasValidPreselected && preselectedContractorId
+      ? [preselectedContractorId]
+      : [],
+  );
 
   // Step 3 fields
   const [ownerName, setOwnerName] = useState<string>('');
@@ -55,45 +90,6 @@ export function ProjectBriefModal({
   const [email, setEmail] = useState<string>('');
   const [agreedStandard, setAgreedStandard] = useState<boolean>(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-
-  const eligibleContractors = CONTRACTORS.filter(
-    (c) => c.qualityTier !== 'buruk',
-  );
-
-  useEffect(() => {
-    if (!isOpen) return;
-    setStep(1);
-    setSubmittedCode(null);
-    setErrorMsg(null);
-    setCategory(defaultCategory);
-    setCity(defaultCity);
-    if (
-      preselectedContractorId &&
-      eligibleContractors.some((c) => c.id === preselectedContractorId)
-    ) {
-      setCuratorAutoPick(false);
-      setSelectedIds([preselectedContractorId]);
-    } else {
-      setCuratorAutoPick(true);
-      setSelectedIds([]);
-    }
-  }, [isOpen, preselectedContractorId, defaultCategory, defaultCity]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
 
   const toggleContractor = (id: string) => {
     setCuratorAutoPick(false);
@@ -144,37 +140,31 @@ export function ProjectBriefModal({
     }
 
     const randomCode = Math.floor(1000 + Math.random() * 9000);
-    setSubmittedCode(`OND-REQ-2026-${randomCode}`);
+    const ticket = `OND-REQ-2026-${randomCode}`;
+    setSubmittedCode(ticket);
+    toast.success(`Permintaan proyek terdaftar (${ticket})`, {
+      description: 'Kurator Solo Raya akan menghubungi Anda dalam 1×24 jam kerja.',
+    });
   };
 
-  const selectedContractorNames = eligibleContractors
-    .filter((c) => selectedIds.includes(c.id))
-    .map((c) => c.name);
+  const selectedContractorNames = ELIGIBLE_CONTRACTORS.filter((c) =>
+    selectedIds.includes(c.id),
+  ).map((c) => c.name);
 
   return (
-    <div
-      className="animate-backdrop fixed inset-0 z-50 flex items-end justify-center bg-[#0F2C26]/65 p-0 backdrop-blur-xs sm:items-center sm:p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="brief-modal-title"
-      onClick={onClose}
-    >
-      <div
-        className="animate-modal flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-[#E6E2D8] bg-white shadow-2xl sm:rounded-3xl"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <div className="flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-3xl border border-[#E6E2D8] bg-white shadow-2xl">
         {/* Header */}
         <div className="bg-blueprint-dark flex items-center justify-between px-6 py-5 text-white">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#C86432] text-white">
-              <ClipboardList className="h-5 w-5" />
+              <ClipboardList className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <h2 id="brief-modal-title" className="text-lg font-extrabold">
+              <h1 id="brief-modal-title" className="text-lg font-extrabold">
                 {submittedCode
                   ? 'Permintaan Proyek Terdaftar'
                   : 'Ajukan Kebutuhan Proyek Solo Raya'}
-              </h2>
+              </h1>
               <p className="text-xs text-[#EAF3F0]/80">
                 {submittedCode
                   ? 'Kurator OraNdobol Solo Raya akan mendampingi penawaran Anda.'
@@ -187,7 +177,7 @@ export function ProjectBriefModal({
             type="button"
             onClick={onClose}
             aria-label="Tutup formulir pengajuan"
-            className="cursor-pointer rounded-full border border-white/20 bg-white/10 p-2 text-white hover:bg-white/20"
+            className="rounded-full border border-white/20 bg-white/10 p-2 text-white hover:bg-white/20"
           >
             <X className="h-4 w-4" />
           </button>
@@ -244,9 +234,9 @@ export function ProjectBriefModal({
                 <span className="rounded-full bg-[#F8F7F4] px-3 py-1 font-mono text-xs font-bold text-[#0F2C26]">
                   Kode Tiket: {submittedCode}
                 </span>
-                <h3 className="mt-3 text-2xl font-extrabold text-[#161B1A]">
+                <h2 className="mt-3 text-2xl font-extrabold text-[#161B1A]">
                   Brief Proyek Solo Raya Siap Diproses!
-                </h3>
+                </h2>
                 <p className="mx-auto mt-1.5 max-w-md text-sm text-[#586360]">
                   Terima kasih, <strong>{ownerName}</strong>. Kurator teknik Solo Raya kami
                   akan menghubungi WhatsApp <strong>{whatsapp}</strong> dalam 1×24 jam
@@ -284,24 +274,31 @@ export function ProjectBriefModal({
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-[#0D8A62]/20 bg-[#EAF3F0]/60 p-4 text-left text-xs text-[#0F2C26]">
-                <strong>Langkah selanjutnya:</strong> (1) Verifikasi kondisi lahan /
-                gambar via konsultasi singkat → (2) Jadwalkan survei lokasi gratis di{' '}
-                {city} → (3) Terima dokumen RAB pembanding bebas biaya tersembunyi.
-              </div>
-
               <button
                 type="button"
                 onClick={onClose}
-                className="inline-flex cursor-pointer items-center justify-center rounded-xl bg-[#0F2C26] px-6 py-3 text-xs font-bold text-white hover:bg-[#174037]"
+                className="inline-flex items-center justify-center rounded-xl bg-[#0F2C26] px-6 py-3 text-xs font-bold text-white hover:bg-[#174037]"
               >
-                Kembali ke Direktori
+                Selesai &amp; Tutup
               </button>
             </div>
           ) : (
             <form id="brief-wizard-form" onSubmit={handleSubmit} className="space-y-4">
+              {studioScopeSummary && step === 1 && (
+                <div className="flex items-start gap-2 rounded-2xl border border-[#0D8A62]/25 bg-[#EAF3F0] px-3.5 py-2.5 text-xs text-[#0F2C26]">
+                  <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#0D8A62]" />
+                  <span>
+                    <strong>Terhubung dari Studio RAB:</strong> Parameter spesifikasi &amp;
+                    estimasi anggaran Anda sudah dilampirkan otomatis.
+                  </span>
+                </div>
+              )}
+
               {errorMsg && (
-                <div className="rounded-xl border border-[#C23B3B]/30 bg-[#FDF2F2] px-4 py-2.5 text-xs font-semibold text-[#C23B3B]">
+                <div
+                  role="alert"
+                  className="rounded-xl border border-[#C23B3B]/30 bg-[#FDF2F2] px-4 py-2.5 text-xs font-semibold text-[#C23B3B]"
+                >
                   {errorMsg}
                 </div>
               )}
@@ -382,13 +379,13 @@ export function ProjectBriefModal({
 
                   <label className="block">
                     <span className="text-xs font-bold text-[#161B1A]">
-                      Catatan Kebutuhan Khusus (Opsional)
+                      Catatan Scope &amp; Kebutuhan Khusus
                     </span>
                     <textarea
                       rows={3}
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
-                      placeholder="Contoh: Tanah kavling 10x16m di Colomadu, ingin 3 kamar tidur + garasi 2 mobil, sudah ada denah kasar."
+                      placeholder="Contoh: Tanah kavling 10×16m di Colomadu, ingin 3 kamar tidur + garasi 2 mobil."
                       className="mt-1.5 w-full rounded-xl border border-[#E6E2D8] bg-[#F8F7F4] px-3.5 py-2.5 text-sm text-[#161B1A] placeholder:text-[#586360]/70 focus:border-[#0F2C26] focus:outline-none"
                     />
                   </label>
@@ -403,7 +400,7 @@ export function ProjectBriefModal({
                       setCuratorAutoPick((prev) => !prev);
                       if (!curatorAutoPick) setSelectedIds([]);
                     }}
-                    className={`flex w-full cursor-pointer items-start justify-between gap-3 rounded-2xl border p-4 text-left transition-all ${
+                    className={`flex w-full items-start justify-between gap-3 rounded-2xl border p-4 text-left transition-all ${
                       curatorAutoPick
                         ? 'border-[#0D8A62] bg-[#EAF3F0]'
                         : 'border-[#E6E2D8] bg-[#F8F7F4]'
@@ -416,7 +413,7 @@ export function ProjectBriefModal({
                           Pilihkan 3 Kontraktor Unggul untuk Saya (Direkomendasikan)
                         </div>
                         <p className="mt-0.5 text-xs text-[#586360]">
-                          Kurator Solo Raya akan mencocokkan proyek Anda dengan maksimal 3
+                          Kurator Solo Raya mencocokkan proyek Anda dengan maksimal 3
                           kontraktor berstatus Unggul yang slotnya tersedia.
                         </p>
                       </div>
@@ -442,14 +439,14 @@ export function ProjectBriefModal({
                     </div>
 
                     <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2">
-                      {eligibleContractors.map((c) => {
+                      {ELIGIBLE_CONTRACTORS.map((c) => {
                         const checked = selectedIds.includes(c.id);
                         return (
                           <button
                             key={c.id}
                             type="button"
                             onClick={() => toggleContractor(c.id)}
-                            className={`flex cursor-pointer items-start justify-between gap-2 rounded-2xl border p-3 text-left transition-all ${
+                            className={`flex items-start justify-between gap-2 rounded-2xl border p-3 text-left transition-all ${
                               checked
                                 ? 'border-[#0F2C26] bg-[#EAF3F0]/60 ring-1 ring-[#0F2C26]'
                                 : 'border-[#E6E2D8] bg-white hover:border-[#0F2C26]/40'
@@ -502,6 +499,7 @@ export function ProjectBriefModal({
                     </span>
                     <input
                       type="text"
+                      autoComplete="name"
                       value={ownerName}
                       onChange={(e) => setOwnerName(e.target.value)}
                       placeholder="Contoh: Budi Santoso"
@@ -516,6 +514,7 @@ export function ProjectBriefModal({
                       </span>
                       <input
                         type="tel"
+                        autoComplete="tel"
                         value={whatsapp}
                         onChange={(e) => setWhatsapp(e.target.value)}
                         placeholder="0812-xxxx-xxxx"
@@ -529,6 +528,7 @@ export function ProjectBriefModal({
                       </span>
                       <input
                         type="email"
+                        autoComplete="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="nama@email.com"
@@ -574,7 +574,7 @@ export function ProjectBriefModal({
                   setErrorMsg(null);
                   setStep((prev) => (prev === 3 ? 2 : 1));
                 }}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#E6E2D8] bg-white px-4 py-2.5 text-xs font-bold text-[#161B1A] hover:border-[#0F2C26]"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6E2D8] bg-white px-4 py-2.5 text-xs font-bold text-[#161B1A] hover:border-[#0F2C26]"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 <span>Sebelumnya</span>
@@ -589,7 +589,7 @@ export function ProjectBriefModal({
               <button
                 type="button"
                 onClick={handleNext}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#0F2C26] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#174037]"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F2C26] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#174037]"
               >
                 <span>Lanjut</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -598,7 +598,7 @@ export function ProjectBriefModal({
               <button
                 type="submit"
                 form="brief-wizard-form"
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#C86432] px-5 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-[#B05326]"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#C86432] px-5 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-[#B05326]"
               >
                 <span>Kirim Permintaan RAB</span>
                 <CheckCircle2 className="h-3.5 w-3.5" />
@@ -607,6 +607,5 @@ export function ProjectBriefModal({
           </div>
         )}
       </div>
-    </div>
   );
 }

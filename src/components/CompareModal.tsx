@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import {
   AlertTriangle,
   Award,
@@ -13,6 +12,7 @@ import {
 } from 'lucide-react';
 import type { Contractor } from '../types/contractor';
 import { formatRupiahShort } from '../utils/format';
+import { NativeDialog } from './ui/NativeDialog';
 
 interface CompareModalProps {
   isOpen: boolean;
@@ -29,52 +29,32 @@ export function CompareModal({
   onRemove,
   onRequestQuote,
 }: CompareModalProps) {
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
-
   const maxScore = Math.max(...contractors.map((c) => c.antiNdobolScore), 0);
   const maxRab = Math.max(...contractors.map((c) => c.rabAccuracyPct), 0);
   const maxOnTime = Math.max(...contractors.map((c) => c.onTimePct), 0);
   const maxWarranty = Math.max(...contractors.map((c) => c.warrantyYears), 0);
 
   return (
-    <div
-      className="animate-backdrop fixed inset-0 z-50 flex items-end justify-center bg-[#0F2C26]/65 p-0 backdrop-blur-xs sm:items-center sm:p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="compare-modal-title"
-      onClick={onClose}
+    <NativeDialog
+      open={isOpen}
+      onClose={onClose}
+      ariaLabelledBy="compare-modal-title"
+      className="max-w-6xl"
     >
-      <div
-        className="animate-modal flex max-h-[90vh] w-full max-w-6xl flex-col overflow-hidden rounded-t-3xl border border-[#E6E2D8] bg-white shadow-2xl sm:rounded-3xl"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-3xl border border-[#E6E2D8] bg-white shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[#E6E2D8] bg-[#F8F7F4] px-5 py-4 sm:px-7">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0F2C26] text-white">
-              <Scale className="h-4 w-4" />
+              <Scale className="h-4 w-4" aria-hidden="true" />
             </div>
             <div>
-              <h2
+              <h1
                 id="compare-modal-title"
                 className="text-lg font-extrabold text-[#161B1A]"
               >
                 Perbandingan Head-to-Head Kontraktor Solo Raya
-              </h2>
+              </h1>
               <p className="text-xs text-[#586360]">
                 Sorotan hijau menandai metrik unggul, sementara sorotan merah menandai
                 indikator risiko tinggi / ndobol.
@@ -86,7 +66,7 @@ export function CompareModal({
             type="button"
             onClick={onClose}
             aria-label="Tutup perbandingan"
-            className="cursor-pointer rounded-full border border-[#E6E2D8] bg-white p-2 text-[#161B1A] hover:bg-[#F8F7F4]"
+            className="rounded-full border border-[#E6E2D8] bg-white p-2 text-[#161B1A] hover:bg-[#F8F7F4]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -108,8 +88,8 @@ export function CompareModal({
                 </div>
               )}
 
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[680px] border-collapse text-left text-xs">
+              <div className="orandobol-table-wrapper">
+                <table className="w-full min-w-[680px] text-left text-xs">
                   <thead>
                     <tr className="border-b border-[#E6E2D8]">
                       <th className="w-48 py-3 pr-4 font-bold text-[#586360] uppercase">
@@ -133,7 +113,7 @@ export function CompareModal({
                               type="button"
                               onClick={() => onRemove(c.id)}
                               title="Hapus dari perbandingan"
-                              className="cursor-pointer rounded-lg p-1.5 text-[#586360] hover:bg-[#FDF2F2] hover:text-[#C23B3B]"
+                              className="rounded-lg p-1.5 text-[#586360] hover:bg-[#FDF2F2] hover:text-[#C23B3B]"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
@@ -143,7 +123,6 @@ export function CompareModal({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#E6E2D8]">
-                    {/* Status & Kualitas Audit */}
                     <tr>
                       <td className="py-3.5 pr-4 font-bold text-[#161B1A]">
                         Status &amp; Kualitas Audit
@@ -172,7 +151,6 @@ export function CompareModal({
                       ))}
                     </tr>
 
-                    {/* Skor Anti-Ndobol */}
                     <tr>
                       <td className="py-3.5 pr-4 font-bold text-[#161B1A]">
                         Skor Anti-Ndobol
@@ -196,7 +174,7 @@ export function CompareModal({
                           >
                             <div className="flex flex-wrap items-center gap-2">
                               <span
-                                className={`font-mono text-base font-extrabold ${
+                                className={`font-mono text-base font-extrabold tabular-nums ${
                                   isRisk ? 'text-[#C23B3B]' : 'text-[#0F2C26]'
                                 }`}
                               >
@@ -220,7 +198,6 @@ export function CompareModal({
                       })}
                     </tr>
 
-                    {/* Akurasi RAB */}
                     <tr>
                       <td className="py-3.5 pr-4 font-bold text-[#161B1A]">
                         Akurasi RAB Awal vs Akhir
@@ -234,7 +211,7 @@ export function CompareModal({
                         return (
                           <td
                             key={c.id}
-                            className={`px-4 py-3.5 font-mono font-bold ${
+                            className={`px-4 py-3.5 font-mono font-bold tabular-nums ${
                               isRisk
                                 ? 'bg-[#FDF2F2]/80 text-[#C23B3B]'
                                 : isBest
@@ -243,22 +220,11 @@ export function CompareModal({
                             }`}
                           >
                             {c.rabAccuracyPct.toFixed(1).replace('.', ',')}%
-                            {isBest && (
-                              <span className="ml-2 font-sans text-[10px] font-bold">
-                                (Paling Presisi)
-                              </span>
-                            )}
-                            {isRisk && (
-                              <span className="ml-2 font-sans text-[10px] font-bold">
-                                (Sering Bengkak)
-                              </span>
-                            )}
                           </td>
                         );
                       })}
                     </tr>
 
-                    {/* Ketepatan Waktu */}
                     <tr>
                       <td className="py-3.5 pr-4 font-bold text-[#161B1A]">
                         Ketepatan Waktu Jadwal
@@ -272,7 +238,7 @@ export function CompareModal({
                         return (
                           <td
                             key={c.id}
-                            className={`px-4 py-3.5 font-mono font-bold ${
+                            className={`px-4 py-3.5 font-mono font-bold tabular-nums ${
                               isRisk
                                 ? 'bg-[#FDF2F2]/80 text-[#C23B3B]'
                                 : isBest
@@ -281,17 +247,11 @@ export function CompareModal({
                             }`}
                           >
                             {c.onTimePct}%
-                            {isRisk && (
-                              <span className="ml-2 font-sans text-[10px] font-bold">
-                                (Molor Parah)
-                              </span>
-                            )}
                           </td>
                         );
                       })}
                     </tr>
 
-                    {/* Kisaran Biaya */}
                     <tr>
                       <td className="py-3.5 pr-4 font-bold text-[#161B1A]">
                         Kisaran Biaya / m²
@@ -299,7 +259,7 @@ export function CompareModal({
                       {contractors.map((c) => (
                         <td key={c.id} className="px-4 py-3.5">
                           <div
-                            className={`font-mono font-bold ${
+                            className={`font-mono font-bold tabular-nums ${
                               c.qualityTier === 'buruk'
                                 ? 'text-[#C23B3B]'
                                 : 'text-[#161B1A]'
@@ -317,7 +277,6 @@ export function CompareModal({
                       ))}
                     </tr>
 
-                    {/* Garansi */}
                     <tr>
                       <td className="py-3.5 pr-4 font-bold text-[#161B1A]">
                         Garansi Struktur Tertulis
@@ -331,7 +290,7 @@ export function CompareModal({
                         return (
                           <td
                             key={c.id}
-                            className={`px-4 py-3.5 font-mono font-bold ${
+                            className={`px-4 py-3.5 font-mono font-bold tabular-nums ${
                               isRisk
                                 ? 'bg-[#FDF2F2]/80 text-[#C23B3B]'
                                 : isBest
@@ -347,72 +306,32 @@ export function CompareModal({
                       })}
                     </tr>
 
-                    {/* Rating & Proyek */}
                     <tr>
                       <td className="py-3.5 pr-4 font-bold text-[#161B1A]">
-                        Rating &amp; Proyek Diaudit
+                        Rating &amp; Sengketa
                       </td>
                       {contractors.map((c) => (
                         <td key={c.id} className="px-4 py-3.5">
-                          <div className="flex items-center gap-1.5 font-mono font-bold text-[#161B1A]">
-                            <Star
-                              className={`h-3.5 w-3.5 ${
-                                c.rating < 3
-                                  ? 'fill-[#C23B3B] text-[#C23B3B]'
-                                  : 'fill-[#C86432] text-[#C86432]'
-                              }`}
-                            />
-                            <span>{c.rating.toFixed(1)}</span>
-                            <span className="font-sans font-normal text-[#586360]">
-                              · {c.verifiedProjectsCount} proyek diaudit
+                          <div className="flex items-center gap-2">
+                            <span className="inline-flex items-center gap-1 font-mono font-bold">
+                              <Star className="h-3.5 w-3.5 fill-[#C86432] text-[#C86432]" />
+                              {c.rating.toFixed(1)}
                             </span>
+                            {c.disputeCount === 0 ? (
+                              <span className="inline-flex items-center gap-1 font-bold text-[#0D8A62]">
+                                <CheckCircle2 className="h-3.5 w-3.5" />0 Kasus
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 font-bold text-[#C23B3B]">
+                                <AlertTriangle className="h-3.5 w-3.5" />
+                                {c.disputeCount} Sengketa
+                              </span>
+                            )}
                           </div>
                         </td>
                       ))}
                     </tr>
 
-                    {/* Sengketa */}
-                    <tr>
-                      <td className="py-3.5 pr-4 font-bold text-[#161B1A]">
-                        Rekam Sengketa Hukum
-                      </td>
-                      {contractors.map((c) => (
-                        <td
-                          key={c.id}
-                          className={`px-4 py-3.5 ${
-                            c.disputeCount > 0 ? 'bg-[#FDF2F2]/80' : ''
-                          }`}
-                        >
-                          {c.disputeCount === 0 ? (
-                            <span className="inline-flex items-center gap-1 font-bold text-[#0D8A62]">
-                              <CheckCircle2 className="h-3.5 w-3.5" />0 Kasus (Bersih)
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 font-bold text-[#C23B3B]">
-                              <AlertTriangle className="h-3.5 w-3.5" />
-                              {c.disputeCount} Sengketa Aktif
-                            </span>
-                          )}
-                        </td>
-                      ))}
-                    </tr>
-
-                    {/* Catatan Kurator */}
-                    <tr>
-                      <td className="py-3.5 pr-4 align-top font-bold text-[#161B1A]">
-                        Catatan Audit Kurator
-                      </td>
-                      {contractors.map((c) => (
-                        <td
-                          key={c.id}
-                          className="px-4 py-3.5 align-top leading-relaxed text-[#586360]"
-                        >
-                          {c.auditNote}
-                        </td>
-                      ))}
-                    </tr>
-
-                    {/* Action Row */}
                     <tr>
                       <td className="py-4 pr-4 font-bold text-[#161B1A]">
                         Langkah Lanjut
@@ -422,13 +341,13 @@ export function CompareModal({
                           {c.qualityTier === 'buruk' ? (
                             <span className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#C23B3B]/35 bg-[#FDF2F2] px-3 py-2.5 text-center text-[11px] font-bold text-[#C23B3B]">
                               <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
-                              Pengajuan Diblokir (Risiko Tinggi)
+                              Pengajuan Diblokir
                             </span>
                           ) : (
                             <button
                               type="button"
                               onClick={() => onRequestQuote(c)}
-                              className="w-full cursor-pointer rounded-xl bg-[#C86432] px-3.5 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#B05326]"
+                              className="w-full rounded-xl bg-[#C86432] px-3.5 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#B05326]"
                             >
                               Minta Penawaran
                             </button>
@@ -443,6 +362,6 @@ export function CompareModal({
           )}
         </div>
       </div>
-    </div>
+    </NativeDialog>
   );
 }
