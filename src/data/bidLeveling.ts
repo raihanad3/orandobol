@@ -1,15 +1,15 @@
 import type { BidLevelingRow, BidProposalMeta } from '../types/contractor';
 
 export const BID_SCENARIO_CONTEXT = {
-  title: 'Rumah Tropis 2 Lantai — 160 m²',
-  location: 'Colomadu, Kab. Karanganyar (Solo Raya)',
+  title: 'Rumah Tropis 2 Lantai (160 m²)',
+  location: 'Colomadu, Kab. Karanganyar, Solo Raya',
   specTarget: 'Standar SNI Menengah (Besi Ulir Ø13, Granit 60×60, Aluminium YKK, TOTO)',
   fairMarketMin: 790_000_000,
   fairMarketMax: 910_000_000,
   redFlagThreshold: 648_000_000,
   curatorName: 'Ir. Bagus Pradipta (Kurator Sipil OraNdobol)',
   curatorHeadline:
-    'Penawaran Rp 576 Jt terlihat paling murah di permukaan, tetapi menghilangkan 3 paket krusial dan menurunkan diameter besi struktur. Setelah celah dihitung, biaya riilnya membengkak ke Rp 815 Jt tanpa garansi.',
+    'Penawaran Rp 576 Jt tampak paling hemat di atas kertas, tetapi mengosongkan 3 paket vital dan menurunkan besi struktur. Begitu item yang hilang dihitung kembali, biaya riilnya naik ke Rp 815 Jt tanpa garansi.',
 };
 
 export const BID_PROPOSALS_META: BidProposalMeta[] = [

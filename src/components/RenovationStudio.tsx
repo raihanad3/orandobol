@@ -211,16 +211,16 @@ export function RenovationStudio({
           <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
             <div className="max-w-3xl">
               <span className="font-mono text-[11px] font-bold tracking-[0.14em] text-[#C86432] uppercase">
-                Block-Style Renovation &amp; RAB Studio · Solo Raya 2026
+                Studio RAB &amp; Spesifikasi SNI · Solo Raya 2026
               </span>
               <h1 className="mt-2 text-3xl font-normal tracking-tight text-[#161B1A] sm:text-4xl">
-                Rancang spesifikasi &amp; kunci{' '}
-                <strong className="font-bold">anggaran realistis SNI</strong>
+                Hitung anggaran wajar{' '}
+                <strong className="font-bold">sebelum meminta penawaran</strong>
               </h1>
               <p className="mt-2 text-sm leading-relaxed text-[#586360]">
-                Pilih tipe bangunan, gaya arsitektur, dan 4 kelas material di kiri untuk
-                melihat pratinjau ruang serta rincian biaya wajar secara real-time di
-                kanan, lalu uji penawaran luar pada Detektor Harga Pancingan.
+                Atur luas bangunan, gaya arsitektur, dan 4 komponen material di kiri
+                untuk melihat kisaran biaya pasar Solo Raya secara langsung. Gunakan
+                hasilnya sebagai patokan saat menilai penawaran dari luar.
               </p>
             </div>
 
@@ -230,7 +230,7 @@ export function RenovationStudio({
               className="inline-flex shrink-0 items-center gap-2 self-start rounded-lg bg-[#DCD5CE] px-4 py-2.5 text-xs font-semibold text-[#161B1A] transition-colors hover:bg-[#CDC3B9] lg:self-auto"
             >
               <Scale className="h-4 w-4" aria-hidden="true" />
-              <span>Lihat Audit 3 Penawaran RAB</span>
+              <span>Bandingkan 3 Penawaran RAB</span>
             </button>
           </div>
         </div>
@@ -424,9 +424,9 @@ export function RenovationStudio({
                   <Layers className="h-4 w-4 text-[#C86432]" aria-hidden="true" />
                   <span>3. Kunci Kelas Material SNI per Komponen</span>
                 </h2>
-                <p className="mt-1 text-xs text-[#586360]">
-                  Kombinasikan kelas material sesuai prioritas, misalnya struktur Menengah
-                  atau Premium dengan finishing Ekonomis SNI.
+                <p className="mt-1 text-xs leading-relaxed text-[#586360]">
+                  Saran kurator: jaga besi tulangan dan pondasi minimal di kelas Menengah,
+                  lalu sesuaikan lantai atau sanitair mengikuti batas anggaran Anda.
                 </p>
 
                 <div className="mt-4 space-y-3">
@@ -530,7 +530,7 @@ export function RenovationStudio({
                     }
                     className="shrink-0 rounded-lg border border-[#C23B3B]/35 bg-[#FDF2F2] px-4 py-2.5 text-xs font-semibold text-[#C23B3B] hover:bg-[#fee2e2]"
                   >
-                    Tes Harga Pancingan
+                    Coba Contoh Harga Miring
                   </button>
                 </div>
 
@@ -660,7 +660,7 @@ export function RenovationStudio({
                       }
                       className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#DCD5CE] bg-[#F7F6F5] px-4 py-2.5 text-xs font-semibold text-[#161B1A] transition-colors hover:border-[#0F2C26] hover:bg-white"
                     >
-                      <span>Filter Kontraktor Cocok di {config.city}</span>
+                      <span>Lihat Kontraktor di {config.city}</span>
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                   </div>

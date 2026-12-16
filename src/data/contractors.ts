@@ -4,6 +4,7 @@ import type {
   Contractor,
   VerificationStage,
 } from '../types/contractor';
+import { STOCK_PHOTOS } from './stockPhotos';
 
 export const SOLO_RAYA_AREAS: CityArea[] = [
   'Kota Surakarta (Solo)',
@@ -90,7 +91,7 @@ export const CONTRACTORS: Contractor[] = [
         areaM2: 265,
         floors: 2,
         yearCompleted: 2025,
-        image: '/images/project-kost-villa.jpg',
+        image: STOCK_PHOTOS.tropicalVillaGarden,
         rabInitial: 1_360_000_000,
         rabActual: 1_348_000_000,
         rabDeltaNote:
@@ -580,7 +581,7 @@ export const CONTRACTORS: Contractor[] = [
     verificationId: 'OND-SKH-018',
     verifiedSince: 'Jun 2024',
     lastAuditDate: 'Okt 2026',
-    coverImage: '/images/project-minimalist-home.jpg',
+    coverImage: STOCK_PHOTOS.modernHouseMinimalist,
     specialties: ['Rumah Tinggal', 'Renovasi'],
     antiNdobolScore: 78,
     scoreBreakdown: {
@@ -614,7 +615,7 @@ export const CONTRACTORS: Contractor[] = [
         areaM2: 125,
         floors: 2,
         yearCompleted: 2026,
-        image: '/images/project-minimalist-home.jpg',
+        image: STOCK_PHOTOS.modernHouseMinimalist,
         rabInitial: 540_000_000,
         rabActual: 587_500_000,
         rabDeltaNote:
@@ -681,7 +682,7 @@ export const CONTRACTORS: Contractor[] = [
     verificationId: 'OND-KLT-012',
     verifiedSince: 'Jul 2024',
     lastAuditDate: 'Okt 2026',
-    coverImage: '/images/project-minimalist-home.jpg',
+    coverImage: STOCK_PHOTOS.modernHouseGreenery,
     specialties: ['Rumah Tinggal', 'Renovasi'],
     antiNdobolScore: 75,
     scoreBreakdown: {
@@ -715,7 +716,7 @@ export const CONTRACTORS: Contractor[] = [
         areaM2: 110,
         floors: 1,
         yearCompleted: 2026,
-        image: '/images/project-minimalist-home.jpg',
+        image: STOCK_PHOTOS.renovatedOpenKitchenLiving,
         rabInitial: 385_000_000,
         rabActual: 425_000_000,
         rabDeltaNote:
@@ -776,7 +777,7 @@ export const CONTRACTORS: Contractor[] = [
     verificationId: 'OND-KRA-021',
     verifiedSince: 'Agu 2024',
     lastAuditDate: 'Okt 2026',
-    coverImage: '/images/project-ruko-office.jpg',
+    coverImage: STOCK_PHOTOS.commercialFacadeUrban,
     specialties: ['Ruko & Kantor', 'Renovasi', 'Rumah Tinggal'],
     antiNdobolScore: 73,
     scoreBreakdown: {
@@ -810,7 +811,7 @@ export const CONTRACTORS: Contractor[] = [
         areaM2: 170,
         floors: 2,
         yearCompleted: 2025,
-        image: '/images/project-ruko-office.jpg',
+        image: STOCK_PHOTOS.commercialFacadeUrban,
         rabInitial: 680_000_000,
         rabActual: 761_000_000,
         rabDeltaNote:
@@ -871,7 +872,7 @@ export const CONTRACTORS: Contractor[] = [
     verificationId: 'OND-SRG-015',
     verifiedSince: 'Sep 2024',
     lastAuditDate: 'Sep 2026',
-    coverImage: '/images/project-kost-villa.jpg',
+    coverImage: STOCK_PHOTOS.modernHouseGlassYard,
     specialties: ['Rumah Tinggal', 'Kos & Villa'],
     antiNdobolScore: 71,
     scoreBreakdown: {
@@ -905,7 +906,7 @@ export const CONTRACTORS: Contractor[] = [
         areaM2: 95,
         floors: 1,
         yearCompleted: 2025,
-        image: '/images/project-kost-villa.jpg',
+        image: STOCK_PHOTOS.modernHouseGlassYard,
         rabInitial: 350_000_000,
         rabActual: 394_000_000,
         rabDeltaNote:
@@ -966,7 +967,7 @@ export const CONTRACTORS: Contractor[] = [
     verificationId: 'OND-WNG-010',
     verifiedSince: 'Sep 2024',
     lastAuditDate: 'Sep 2026',
-    coverImage: '/images/project-minimalist-home.jpg',
+    coverImage: STOCK_PHOTOS.modernPatioTerrace,
     specialties: ['Renovasi', 'Rumah Tinggal'],
     antiNdobolScore: 69,
     scoreBreakdown: {
@@ -1000,7 +1001,7 @@ export const CONTRACTORS: Contractor[] = [
         areaM2: 85,
         floors: 1,
         yearCompleted: 2025,
-        image: '/images/project-minimalist-home.jpg',
+        image: STOCK_PHOTOS.renovatedKitchenWood,
         rabInitial: 280_000_000,
         rabActual: 319_000_000,
         rabDeltaNote:
@@ -1180,7 +1181,7 @@ export const CONTRACTORS: Contractor[] = [
     verificationId: 'OND-FLAG-105',
     verifiedSince: 'Diaudit Jan 2026',
     lastAuditDate: 'Nov 2026',
-    coverImage: '/images/project-construction-before.jpg',
+    coverImage: STOCK_PHOTOS.constructionConcreteFrame,
     specialties: ['Rumah Tinggal', 'Kafe & Resto', 'Ruko & Kantor'],
     antiNdobolScore: 32,
     scoreBreakdown: {
@@ -1214,7 +1215,7 @@ export const CONTRACTORS: Contractor[] = [
         areaM2: 150,
         floors: 2,
         yearCompleted: 2025,
-        image: '/images/project-construction-before.jpg',
+        image: STOCK_PHOTOS.constructionConcreteFrame,
         rabInitial: 390_000_000,
         rabActual: 548_000_000,
         rabDeltaNote:
@@ -1289,7 +1290,7 @@ export const CONTRACTORS: Contractor[] = [
     verificationId: 'OND-KLT-FLAG-08',
     verifiedSince: 'Diaudit Mar 2026',
     lastAuditDate: 'Okt 2026',
-    coverImage: '/images/project-construction-before.jpg',
+    coverImage: STOCK_PHOTOS.constructionRenovationTools,
     specialties: ['Renovasi', 'Rumah Tinggal'],
     antiNdobolScore: 44,
     scoreBreakdown: {
@@ -1323,7 +1324,7 @@ export const CONTRACTORS: Contractor[] = [
         areaM2: 105,
         floors: 2,
         yearCompleted: 2026,
-        image: '/images/project-construction-before.jpg',
+        image: STOCK_PHOTOS.constructionRenovationTools,
         rabInitial: 310_000_000,
         rabActual: 397_500_000,
         rabDeltaNote:
@@ -1392,7 +1393,7 @@ export const CONTRACTORS: Contractor[] = [
     verificationId: 'OND-SRG-FLAG-03',
     verifiedSince: 'Diaudit Feb 2026',
     lastAuditDate: 'Okt 2026',
-    coverImage: '/images/project-construction-before.jpg',
+    coverImage: STOCK_PHOTOS.constructionHousesScaffold,
     specialties: ['Ruko & Kantor', 'Kos & Villa'],
     antiNdobolScore: 41,
     scoreBreakdown: {
@@ -1426,7 +1427,7 @@ export const CONTRACTORS: Contractor[] = [
         areaM2: 180,
         floors: 2,
         yearCompleted: 2025,
-        image: '/images/project-construction-before.jpg',
+        image: STOCK_PHOTOS.constructionHousesScaffold,
         rabInitial: 540_000_000,
         rabActual: 710_000_000,
         rabDeltaNote:
@@ -1502,8 +1503,8 @@ export const BEFORE_AFTER_CASES: BeforeAfterCase[] = [
     yearCompleted: 2026,
     beforeImage: '/images/project-construction-before.jpg',
     afterImage: '/images/hero-tropical-house.jpg',
-    beforeCaption: 'Progres Bulan ke-3 — Audit Struktur, Bata & Bekisting',
-    afterCaption: 'Serah Terima Bulan ke-7 — Finishing Batu Alam & Kisi Jati',
+    beforeCaption: 'Progres Bulan ke-3: Audit struktur kolom, bata, dan bekisting',
+    afterCaption: 'Serah Terima Bulan ke-7: Finishing batu alam dan kisi kayu jati',
     rabInitial: 1_010_000_000,
     rabActual: 1_017_000_000,
     targetMonths: 7,
@@ -1518,7 +1519,7 @@ export const BEFORE_AFTER_CASES: BeforeAfterCase[] = [
     ],
     clientQuote:
       'Dari foto struktur kasar sampai serah terima kunci di Banyuanyar, ukurannya tidak meleset dan anggarannya benar-benar terkendali.',
-    clientName: 'Hendra Wijaya — Pemilik Proyek',
+    clientName: 'Hendra Wijaya (Pemilik Rumah, Banyuanyar)',
   },
   {
     id: 'case-solobaru-cafe',
@@ -1529,10 +1530,10 @@ export const BEFORE_AFTER_CASES: BeforeAfterCase[] = [
     location: 'Grogol, Kab. Sukoharjo',
     areaM2: 205,
     yearCompleted: 2026,
-    beforeImage: '/images/project-construction-before.jpg',
+    beforeImage: STOCK_PHOTOS.constructionRenovationTools,
     afterImage: '/images/project-cafe.jpg',
-    beforeCaption: 'Progres Bulan ke-2 — Audit Struktur Baja & Pengecoran Lantai',
-    afterCaption: 'Serah Terima Bulan ke-5 — Fasad Terracotta & Kaca Tempered',
+    beforeCaption: 'Progres Bulan ke-2: Audit struktur baja dan pengecoran lantai',
+    afterCaption: 'Serah Terima Bulan ke-5: Fasad terracotta dan kaca tempered',
     rabInitial: 1_240_000_000,
     rabActual: 1_255_000_000,
     targetMonths: 5,
@@ -1547,7 +1548,7 @@ export const BEFORE_AFTER_CASES: BeforeAfterCase[] = [
     ],
     clientQuote:
       'Grand opening kafe di Solo Baru tepat tanggal tanpa drama tambahan biaya tukang di minggu terakhir.',
-    clientName: 'Dimas Pranoto — Pemilik Kedai Kopi',
+    clientName: 'Dimas Pranoto (Pemilik Kedai Kopi, Solo Baru)',
   },
   {
     id: 'case-colomadu-ruko',
@@ -1558,10 +1559,10 @@ export const BEFORE_AFTER_CASES: BeforeAfterCase[] = [
     location: 'Colomadu, Kab. Karanganyar',
     areaM2: 320,
     yearCompleted: 2026,
-    beforeImage: '/images/project-construction-before.jpg',
+    beforeImage: STOCK_PHOTOS.constructionConcreteFrame,
     afterImage: '/images/project-ruko-office.jpg',
-    beforeCaption: 'Progres Bulan ke-4 — Audit Tulangan Kolom & Sloof 3 Lantai',
-    afterCaption: 'Serah Terima Bulan ke-8 — Fasad Perforated & Kaca Curtain',
+    beforeCaption: 'Progres Bulan ke-4: Audit tulangan kolom dan sloof 3 lantai',
+    afterCaption: 'Serah Terima Bulan ke-8: Fasad perforated dan kaca curtain',
     rabInitial: 1_960_000_000,
     rabActual: 1_986_000_000,
     targetMonths: 8,
@@ -1576,7 +1577,7 @@ export const BEFORE_AFTER_CASES: BeforeAfterCase[] = [
     ],
     clientQuote:
       'Selesai 9 hari lebih cepat di Colomadu dan hasil uji betonnya melampaui target spesifikasi awal.',
-    clientName: 'Gunawan Sutanto — Direktur Usaha',
+    clientName: 'Gunawan Sutanto (Direktur Usaha, Colomadu)',
   },
 ];
 
@@ -1586,7 +1587,7 @@ export const VERIFICATION_STAGES: VerificationStage[] = [
     title: 'Audit Legalitas & Rekening Badan Usaha',
     subtitle: 'Menyaring kontraktor bodong di Solo Raya sejak awal',
     description:
-      'Kami memverifikasi akta pendirian, NIB/OSS RBA, SBUJK aktif, hingga kepastian bahwa pembayaran klien disalurkan ke rekening perusahaan resmi—bukan rekening pribadi oknum mandor.',
+      'Kami memeriksa akta pendirian, NIB/OSS RBA, SBUJK aktif, serta memastikan rekening pembayaran atas nama badan usaha resmi, bukan rekening pribadi mandor.',
     evidenceTags: ['NIB & SBUJK', 'NPWP Badan', 'Rekening Perusahaan'],
   },
   {
@@ -1610,7 +1611,7 @@ export const VERIFICATION_STAGES: VerificationStage[] = [
     title: 'Wawancara Klien & Audit RAB Awal vs Akhir',
     subtitle: 'Mengungkap mana kontraktor unggul, B aja, atau nakal',
     description:
-      'Kami menghubungi pemilik proyek terdahulu untuk mencocokkan RAB kontrak awal terhadap realisasi akhir—termasuk menandai kontraktor dengan biaya siluman atau keterlambatan parah.',
+      'Kami menghubungi pemilik proyek terdahulu untuk mencocokkan RAB awal terhadap realisasi akhir, termasuk mencatat riwayat biaya tambahan atau keterlambatan proyek.',
     evidenceTags: ['Wawancara Owner', 'Audit Selisih RAB', 'Catatan Sengketa'],
   },
   {

@@ -1,7 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="16" fill="#0F2C26"/>
-  <path d="M32 10L50 18V33C50 44.2 42.3 53.2 32 56C21.7 53.2 14 44.2 14 33V18L32 10Z" stroke="#F8F7F4" stroke-width="2.5" stroke-linejoin="round"/>
-  <line x1="32" y1="16" x2="32" y2="38" stroke="#C86432" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M26 38L32 47L38 38H26Z" fill="#C86432"/>
-  <circle cx="32" cy="19" r="2.2" fill="#F8F7F4"/>
+  <!-- Left faceted pine shield half -->
+  <polygon points="30,4 8,12.5 17.5,19 30,11" fill="#184836"/>
+  <polygon points="8,12.5 8,42.5 30,60 30,52 17.5,38 17.5,19" fill="#0B241B"/>
+  <polygon points="30,11 17.5,19 17.5,38 30,52 30,48 21,32 30,16" fill="#12382A"/>
+  <!-- Right faceted pine shield half -->
+  <polygon points="34,4 56,12.5 46.5,19 34,11" fill="#184836"/>
+  <polygon points="56,12.5 56,42.5 34,60 34,52 46.5,38 46.5,19" fill="#0B241B"/>
+  <polygon points="34,11 46.5,19 46.5,38 34,52 34,48 43,32 34,16" fill="#12382A"/>
+  <!-- Center 4-facet terracotta diamond -->
+  <polygon points="32,18 23.5,32 32,32" fill="#C45A27"/>
+  <polygon points="32,18 40.5,32 32,32" fill="#D97038"/>
+  <polygon points="23.5,32 32,46 32,32" fill="#CE642F"/>
+  <polygon points="40.5,32 32,46 32,32" fill="#A6481D"/>
 </svg>

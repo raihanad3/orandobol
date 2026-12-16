@@ -130,7 +130,7 @@ export function ProjectWorkspaceView({
         description: 'Nilai kontrak terkunci diperbarui secara transparan dengan persetujuan tertulis.',
       });
     } else {
-      toast.info(`${target.code} ditolak — anggaran tetap terkunci`, {
+      toast.info(`${target.code} ditolak, anggaran tetap terkunci`, {
         description: 'Tidak ada biaya tambahan yang dibebankan ke kontrak awal.',
       });
     }
@@ -299,9 +299,10 @@ export function ProjectWorkspaceView({
                 <h2 className="text-base font-extrabold text-[#161B1A]">
                   Alur Pembayaran Termin Berbasis Progres (Escrow)
                 </h2>
-                <p className="mt-0.5 text-xs text-[#586360]">
-                  Coba tinjau bukti lapangan pada <strong>Termin 3</strong> lalu klik
-                  setujui untuk melihat pencairan escrow secara langsung.
+                <p className="mt-0.5 text-xs leading-relaxed text-[#586360]">
+                  Setiap tahap baru cair setelah foto progres dan cek merek material Anda
+                  setujui. Tinjau bukti lapangan pada <strong>Termin 3</strong> untuk
+                  mencoba pencairan dana.
                 </p>
               </div>
               <span className="inline-flex items-center gap-1 rounded-full bg-[#EAF3F0] px-2.5 py-1 text-[11px] font-bold text-[#0D8A62]">
@@ -596,7 +597,7 @@ export function ProjectWorkspaceView({
               </div>
               <div>
                 <span className="font-mono text-[10px] font-bold tracking-wider text-[#0D8A62] uppercase">
-                  Dedicated Project Planner &amp; Kurator
+                  Kurator Proyek Khusus
                 </span>
                 <h2 className="mt-0.5 text-base font-extrabold text-[#161B1A]">
                   {WORKSPACE_PROJECT_META.curator.name}
@@ -625,7 +626,7 @@ export function ProjectWorkspaceView({
               className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#0F2C26] bg-white px-4 py-2.5 text-xs font-bold text-[#0F2C26] transition-colors hover:bg-[#0F2C26] hover:text-white"
             >
               <MessageSquare className="h-4 w-4" aria-hidden="true" />
-              <span>Minta Jadwal Inspeksi Mendadak / Konsultasi</span>
+              <span>Jadwalkan Kunjungan Lapangan / Konsultasi</span>
             </button>
           </div>
 

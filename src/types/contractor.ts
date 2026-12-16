@@ -1,4 +1,4 @@
-export type AppView = 'discover' | 'studio' | 'bids' | 'workspace';
+export type AppView = 'discover' | 'directory' | 'studio' | 'bids' | 'workspace';
 
 export type ProjectCategory =
   | 'Rumah Tinggal'

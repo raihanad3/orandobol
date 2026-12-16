@@ -1,4 +1,4 @@
-import { ArrowRight, ShieldCheck } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import type { AppView, CityArea } from '../types/contractor';
 
 interface FooterProps {
@@ -59,14 +59,7 @@ export function Footer({
           <div className="mt-8 text-center">
             <button
               type="button"
-              onClick={() => {
-                onNavigate('discover');
-                setTimeout(() => {
-                  document
-                    .getElementById('direktori')
-                    ?.scrollIntoView({ behavior: 'smooth' });
-                }, 80);
-              }}
+              onClick={() => onNavigate('directory')}
               className="inline-flex items-center gap-2 rounded-lg border border-[#C86432] bg-white px-5 py-2.5 text-xs font-semibold text-[#C86432] transition-colors hover:bg-[#FDF1EB]"
             >
               <span>Jelajahi seluruh 7 kabupaten &amp; kota</span>
@@ -81,22 +74,27 @@ export function Footer({
           <div className="grid gap-10 md:grid-cols-12">
             {/* Brand & CTA Column */}
             <div className="md:col-span-4">
-              <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#0F2C26] text-white">
-                  <ShieldCheck className="h-4 w-4 text-[#6EE7B7]" aria-hidden="true" />
-                </span>
-                <span className="text-base font-extrabold tracking-tight text-[#161B1A]">
-                  ORANDOBOL
-                </span>
-                <span className="font-mono text-[10px] font-semibold text-[#C86432]">
-                  by Solo Raya
-                </span>
+              <div className="flex items-center gap-2.5">
+                <img
+                  src="/images/logo-icon.png"
+                  alt=""
+                  width={216}
+                  height={256}
+                  className="h-8 w-auto shrink-0 select-none"
+                />
+                <img
+                  src="/images/logo-wordmark.png"
+                  alt="OraNdobol"
+                  width={694}
+                  height={109}
+                  className="h-5 w-auto shrink-0 select-none"
+                />
               </div>
 
               <p className="mt-3 text-xs leading-relaxed text-[#586360]">
-                Platform kurasi forensik kontraktor, Studio RAB SNI, audit penawaran
-                baris demi baris, dan proteksi pembayaran termin escrow untuk wilayah
-                Eks-Karesidenan Surakarta.
+                Direktori audit kontraktor, Studio RAB SNI, perbandingan penawaran per
+                paket kerja, dan pembayaran termin escrow untuk pemilik rumah maupun usaha
+                di Solo Raya.
               </p>
 
               <button
@@ -104,7 +102,7 @@ export function Footer({
                 onClick={onOpenBrief}
                 className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#161B1A] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#0F2C26]"
               >
-                <span>Ajukan Proyek Gratis</span>
+                <span>Mulai Rencana Proyek</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>
@@ -118,10 +116,10 @@ export function Footer({
                 <li>
                   <button
                     type="button"
-                    onClick={() => onNavigate('discover')}
+                    onClick={() => onNavigate('directory')}
                     className="hover:text-[#C86432]"
                   >
-                    Direktori &amp; Peta Audit Solo Raya
+                    Direktori &amp; Bandingkan Kontraktor
                   </button>
                 </li>
                 <li>

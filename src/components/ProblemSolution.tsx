@@ -1,4 +1,5 @@
 import { ArrowRight, Check, X } from 'lucide-react';
+import { STOCK_PHOTOS } from '../data/stockPhotos';
 import type { AppView } from '../types/contractor';
 
 interface ProblemSolutionProps {
@@ -12,32 +13,32 @@ const COMPARISON_ROWS: Array<{
   withoutOrandobol: boolean;
 }> = [
   {
-    feature: 'Rencanakan scope & estimasi biaya SNI secara real-time sebelum survei',
+    feature: 'Hitung estimasi biaya SNI secara langsung sebelum menghubungi kontraktor',
     withOrandobol: true,
     withoutOrandobol: false,
   },
   {
-    feature: 'Langsung terhubung dengan 3 kontraktor Solo Raya yang lulus audit fisik',
+    feature: 'Terima rekomendasi 3 kontraktor Solo Raya yang lulus audit lapangan',
     withOrandobol: true,
     withoutOrandobol: false,
   },
   {
-    feature: 'Bandingkan penawaran RAB baris demi baris untuk menandai item hilang',
+    feature: 'Bandingkan penawaran RAB per paket kerja untuk menandai item yang hilang',
     withOrandobol: true,
     withoutOrandobol: false,
   },
   {
-    feature: 'Didampingi kurator sipil lokal untuk cek merek besi SNI & mutu beton',
+    feature: 'Didampingi kurator sipil lokal untuk cek merek besi SNI dan mutu beton',
     withOrandobol: true,
     withoutOrandobol: false,
   },
   {
-    feature: 'Kendalikan biaya tambah lewat gerbang persetujuan Addendum tertulis',
+    feature: 'Batasi biaya tambahan lewat gerbang persetujuan Addendum tertulis',
     withOrandobol: true,
     withoutOrandobol: false,
   },
   {
-    feature: 'Pembayaran termin via escrow berbasis bukti foto + retensi 90 hari',
+    feature: 'Cairkan termin via escrow berbasis foto progres, ditambah retensi 90 hari',
     withOrandobol: true,
     withoutOrandobol: false,
   },
@@ -190,20 +191,20 @@ export function ProblemSolution({
             {/* Left Overlapping Editorial Typography Card */}
             <div className="relative z-10 rounded-xl border border-[#EFEBE9] bg-white p-7 shadow-[0_20px_48px_-20px_rgba(15,44,38,0.18)] sm:p-10 lg:col-span-6 lg:-mr-16">
               <p className="text-2xl leading-snug font-normal tracking-tight text-[#161B1A] sm:text-3xl">
-                Anda tidak akan menginvestasikan tabungan seumur hidup tanpa penasihat
-                keuangan. Jadi mengapa membangun tanpa kurator konstruksi?
+                Membangun rumah sering menjadi pengeluaran terbesar seumur hidup. Jangan
+                jalan sendiri tanpa pendamping teknik yang memihak Anda.
               </p>
               <p className="mt-4 text-sm leading-relaxed text-[#586360]">
-                Tim kurator teknik sipil OraNdobol membantu membaca celah RAB, mengecek
-                sertifikat besi SNI di lapangan, hingga memastikan serah terima rapi tanpa
-                biaya kejutan.
+                Kurator teknik sipil OraNdobol membantu membaca celah RAB, mengecek
+                diameter besi SNI dan mutu beton di lokasi, serta mendampingi hingga masa
+                retensi selesai.
               </p>
               <button
                 type="button"
                 onClick={onOpenBrief}
                 className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-[#C86432] transition-colors hover:text-[#B05326]"
               >
-                <span>Konsultasi gratis dengan Kurator Solo Raya</span>
+                <span>Jadwalkan konsultasi gratis dengan Kurator</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
@@ -211,7 +212,7 @@ export function ProblemSolution({
             {/* Right Architectural Photography */}
             <div className="overflow-hidden rounded-xl bg-[#EFEBE9] lg:col-span-6">
               <img
-                src="/images/project-minimalist-home.jpg"
+                src={STOCK_PHOTOS.modernHouseTwoStorey}
                 alt="Konsultasi proyek rumah tinggal Solo Raya"
                 loading="lazy"
                 className="aspect-[16/10] w-full object-cover"

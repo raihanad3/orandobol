@@ -138,17 +138,17 @@ export function BidLevelingView({
         <div className="block-rail-frame px-4 py-10 sm:px-9 sm:py-12">
           <div className="max-w-3xl">
             <span className="font-mono text-[11px] font-bold tracking-[0.14em] text-[#C86432] uppercase">
-              Block-Style Bid Leveling &amp; Audit Celah RAB
+              Audit Perbandingan RAB · Studi Kasus Solo Raya
             </span>
             <h1 className="mt-2 text-3xl font-normal tracking-tight text-[#161B1A] sm:text-4xl">
               Bandingkan penawaran{' '}
-              <strong className="font-bold">baris demi baris</strong>
+              <strong className="font-bold">secara setara per paket</strong>
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-[#586360]">
-              Penawaran termurah sering kali justru paling mahal setelah item yang
-              sengaja dihilangkan ditagih di tengah jalan. Kurator OraNdobol menyetarakan
-              3 proposal secara <em>apples-to-apples</em> sebelum Anda menandatangani
-              kontrak.
+              Penawaran termurah di halaman depan sering berubah menjadi biaya terbesar
+              saat proyek berjalan karena pos vital dikosongkan. Kurator kami merapikan 3
+              proposal ke dalam 8 paket kerja yang sama agar setiap selisih terlihat jelas
+              sebelum kontrak diteken.
             </p>
           </div>
         </div>
@@ -289,7 +289,7 @@ export function BidLevelingView({
                     />
                     <YAxis
                       width={68}
-                      tick={{ fontSize: 11, fill: '#586360', fontFamily: 'JetBrains Mono' }}
+                      tick={{ fontSize: 11, fill: '#586360', fontFamily: 'Google Sans, Plus Jakarta Sans, sans-serif' }}
                       axisLine={false}
                       tickLine={false}
                       unit=" Jt"
@@ -474,11 +474,11 @@ export function BidLevelingView({
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DCD5CE] bg-[#EFEBE9]/70 px-5 py-4">
               <div>
                 <h3 className="text-sm font-extrabold text-[#161B1A]">
-                  Bedah 8 Paket Pekerjaan RAB (Perbandingan Apple-to-Apple)
+                  Bedah 8 Paket Pekerjaan RAB (Perbandingan Setara)
                 </h3>
                 <p className="text-xs text-[#586360]">
-                  Sorotan merah menunjukkan paket yang sengaja dihilangkan atau diturunkan
-                  spesifikasinya oleh kontraktor.
+                  Sorotan merah menandai paket yang belum dimasukkan ke RAB atau
+                  mengalami penurunan mutu material dari target SNI.
                 </p>
               </div>
               <button

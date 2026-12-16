@@ -9,12 +9,18 @@ import {
   ContractorDirectory,
   type SortOption,
 } from './components/ContractorDirectory';
+import { DiscoverContractorsShowcase } from './components/DiscoverContractorsShowcase';
 import { Footer } from './components/Footer';
-import { HeroSection, type BudgetFilterRange } from './components/HeroSection';
+import {
+  FourPillarsStrip,
+  HeroSection,
+  type BudgetFilterRange,
+} from './components/HeroSection';
 import { HowItWorksShowcase } from './components/HowItWorksShowcase';
 import { Navbar } from './components/Navbar';
 import { ProblemSolution } from './components/ProblemSolution';
 import { ProjectBriefModal } from './components/ProjectBriefModal';
+import { ProjectGuidesSection } from './components/ProjectGuidesSection';
 import { SoloRayaAreaMap } from './components/SoloRayaAreaMap';
 import { VerificationProcess } from './components/VerificationProcess';
 
@@ -48,14 +54,20 @@ import type {
   StudioScopeConfig,
 } from './types/contractor';
 
-const VALID_VIEWS: AppView[] = ['discover', 'studio', 'bids', 'workspace'];
+const VALID_VIEWS: AppView[] = [
+  'discover',
+  'directory',
+  'studio',
+  'bids',
+  'workspace',
+];
 
 function parseHashState(): { view: AppView; contractorId: string | null } {
   const raw = window.location.hash.replace(/^#/, '');
   if (raw.startsWith('contractor/')) {
     const id = raw.slice('contractor/'.length);
     if (CONTRACTORS.some((c) => c.id === id)) {
-      return { view: 'discover', contractorId: id };
+      return { view: 'directory', contractorId: id };
     }
   }
   if (VALID_VIEWS.includes(raw as AppView)) {
@@ -143,7 +155,7 @@ export function App() {
 
   const openContractorDossier = (contractorId: string) => {
     if (!CONTRACTORS.some((c) => c.id === contractorId)) return;
-    setActiveView('discover');
+    setActiveView('directory');
     setActiveContractorId(contractorId);
     window.history.pushState(null, '', `#contractor/${contractorId}`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -151,7 +163,9 @@ export function App() {
 
   const closeContractorDossier = () => {
     setActiveContractorId(null);
-    window.history.pushState(null, '', '#discover');
+    setActiveView('directory');
+    window.history.pushState(null, '', '#directory');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const tierCounts = useMemo(
@@ -164,35 +178,29 @@ export function App() {
     [],
   );
 
-  const scrollToDirectory = () => {
-    requestAnimationFrame(() => {
-      const el = document.getElementById('direktori');
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    });
-  };
-
   const handleQuickSearch = (filters: {
     category: ProjectCategory | 'Semua';
     city: CityArea | 'Semua';
     budget: BudgetFilterRange;
+    query?: string;
   }) => {
-    setActiveView('discover');
-    setActiveContractorId(null);
     setSelectedCategory(filters.category);
     setSelectedCity(filters.city);
     setSelectedBudget(filters.budget);
-    scrollToDirectory();
+    setSearchQuery(filters.query ?? '');
+    navigateToView('directory');
   };
 
   const handleFilterByMapCity = (city: CityArea) => {
-    setActiveView('discover');
-    setActiveContractorId(null);
     setSelectedCity(city);
     setSelectedTier('Semua');
     toast.info(`Direktori disaring untuk ${city}`);
-    setTimeout(scrollToDirectory, 80);
+    navigateToView('directory');
+  };
+
+  const handleOpenFullDirectory = (category?: ProjectCategory) => {
+    setSelectedCategory(category ?? 'Semua');
+    navigateToView('directory');
   };
 
   const handleOpenStudioWithPreset = (preset?: {
@@ -223,9 +231,8 @@ export function App() {
     } else {
       setSelectedBudget('over1200');
     }
-    navigateToView('discover', { keepScroll: true });
+    navigateToView('directory');
     toast.success(`Menampilkan kontraktor cocok di ${params.city}`);
-    setTimeout(scrollToDirectory, 120);
   };
 
   const handleResetFilters = () => {
@@ -279,8 +286,6 @@ export function App() {
 
   const handleFindSafeAlternatives = (cityArea: CityArea) => {
     setActiveContractorId(null);
-    setActiveView('discover');
-    window.history.pushState(null, '', '#discover');
     setSearchQuery('');
     setSelectedCategory('Semua');
     setSelectedBudget('all');
@@ -289,8 +294,8 @@ export function App() {
     setSelectedCity(cityArea);
     setSelectedTier('unggul');
     setSortBy('score');
+    navigateToView('directory');
     toast.success(`Menampilkan kontraktor Unggul aman di ${cityArea}`);
-    setTimeout(scrollToDirectory, 120);
   };
 
   const handleOpenBrief = (
@@ -393,7 +398,7 @@ export function App() {
   );
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion="never">
       <Tooltip.Provider delayDuration={180}>
         <div className="min-h-screen bg-[#F7F6F5] text-[#161B1A]">
           <Navbar
@@ -415,7 +420,7 @@ export function App() {
                 </div>
               }
             >
-              {activeView === 'discover' && activeContractor && (
+              {activeContractor && (
                 <ContractorDossierView
                   contractor={activeContractor}
                   isCompared={compareIds.includes(activeContractor.id)}
@@ -433,14 +438,6 @@ export function App() {
                   <HeroSection
                     onQuickSearch={handleQuickSearch}
                     onOpenStudio={handleOpenStudioWithPreset}
-                    onOpenBrief={() => handleOpenBrief(null, null)}
-                    onNavigateView={(view) => {
-                      if (view === 'bids') setBidSubTab('audit-rab');
-                      navigateToView(view);
-                    }}
-                    onInspectFeatured={() =>
-                      openContractorDossier('pt-bengawan-karya')
-                    }
                   />
 
                   <HowItWorksShowcase
@@ -452,41 +449,22 @@ export function App() {
                     onOpenBrief={() => handleOpenBrief(null, null)}
                   />
 
-                  <ContractorDirectory
-                    contractors={filteredContractors}
-                    tierCounts={tierCounts}
-                    searchQuery={searchQuery}
-                    onSearchChange={setSearchQuery}
-                    selectedTier={selectedTier}
-                    onTierChange={setSelectedTier}
-                    selectedCategory={selectedCategory}
-                    onCategoryChange={setSelectedCategory}
-                    selectedCity={selectedCity}
-                    onCityChange={setSelectedCity}
-                    selectedBudget={selectedBudget}
-                    onBudgetChange={setSelectedBudget}
-                    sortBy={sortBy}
-                    onSortChange={setSortBy}
-                    onlyLongWarranty={onlyLongWarranty}
-                    onToggleLongWarranty={() =>
-                      setOnlyLongWarranty((prev) => !prev)
-                    }
-                    onlyAvailableNow={onlyAvailableNow}
-                    onToggleAvailableNow={() =>
-                      setOnlyAvailableNow((prev) => !prev)
-                    }
-                    onResetFilters={handleResetFilters}
-                    compareIds={compareIds}
-                    onToggleCompare={handleToggleCompare}
-                    onComparePresetTiers={handleComparePresetTiers}
-                    onOpenBidLeveling={() => {
-                      setBidSubTab('audit-rab');
-                      navigateToView('bids');
+                  <FourPillarsStrip
+                    onNavigateView={(view) => {
+                      if (view === 'bids') setBidSubTab('audit-rab');
+                      navigateToView(view);
                     }}
+                  />
+
+                  <BeforeAfterShowcase
+                    onOpenContractorById={openContractorDossier}
+                  />
+
+                  <DiscoverContractorsShowcase
                     onSelectContractor={(contractor) =>
                       openContractorDossier(contractor.id)
                     }
-                    compareNotice={compareNotice}
+                    onOpenFullDirectory={handleOpenFullDirectory}
                   />
 
                   <SoloRayaAreaMap
@@ -495,8 +473,11 @@ export function App() {
                     onOpenContractorById={openContractorDossier}
                   />
 
-                  <BeforeAfterShowcase
-                    onOpenContractorById={openContractorDossier}
+                  <ProjectGuidesSection
+                    onNavigateView={(view) => {
+                      if (view === 'bids') setBidSubTab('audit-rab');
+                      navigateToView(view);
+                    }}
                   />
 
                   <ProblemSolution
@@ -516,6 +497,45 @@ export function App() {
                     }}
                   />
                 </>
+              )}
+
+              {activeView === 'directory' && !activeContractor && (
+                <ContractorDirectory
+                  contractors={filteredContractors}
+                  tierCounts={tierCounts}
+                  searchQuery={searchQuery}
+                  onSearchChange={setSearchQuery}
+                  selectedTier={selectedTier}
+                  onTierChange={setSelectedTier}
+                  selectedCategory={selectedCategory}
+                  onCategoryChange={setSelectedCategory}
+                  selectedCity={selectedCity}
+                  onCityChange={setSelectedCity}
+                  selectedBudget={selectedBudget}
+                  onBudgetChange={setSelectedBudget}
+                  sortBy={sortBy}
+                  onSortChange={setSortBy}
+                  onlyLongWarranty={onlyLongWarranty}
+                  onToggleLongWarranty={() =>
+                    setOnlyLongWarranty((prev) => !prev)
+                  }
+                  onlyAvailableNow={onlyAvailableNow}
+                  onToggleAvailableNow={() =>
+                    setOnlyAvailableNow((prev) => !prev)
+                  }
+                  onResetFilters={handleResetFilters}
+                  compareIds={compareIds}
+                  onToggleCompare={handleToggleCompare}
+                  onComparePresetTiers={handleComparePresetTiers}
+                  onOpenBidLeveling={() => {
+                    setBidSubTab('audit-rab');
+                    navigateToView('bids');
+                  }}
+                  onSelectContractor={(contractor) =>
+                    openContractorDossier(contractor.id)
+                  }
+                  compareNotice={compareNotice}
+                />
               )}
 
               {activeView === 'studio' && (

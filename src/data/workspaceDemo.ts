@@ -3,6 +3,7 @@ import type {
   PunchListItem,
   WorkspaceMilestone,
 } from '../types/contractor';
+import { STOCK_PHOTOS } from './stockPhotos';
 
 export const WORKSPACE_PROJECT_META = {
   projectCode: 'OND-PRJ-2026-0881',
@@ -14,8 +15,8 @@ export const WORKSPACE_PROJECT_META = {
   targetHandover: '15 Des 2026',
   curator: {
     name: 'Ir. Bagus Pradipta, S.T.',
-    role: 'Dedicated Kurator Sipil Solo Raya',
-    phone: 'Tersedia via Chat & Site Visit Mingguan',
+    role: 'Kurator Sipil Solo Raya',
+    phone: 'Tersedia via Chat & Kunjungan Lapangan Mingguan',
     lastVisit: '14 Des 2026 · Inspeksi Tahap 3 Selesai',
   },
 };
@@ -31,7 +32,7 @@ export const INITIAL_WORKSPACE_MILESTONES: WorkspaceMilestone[] = [
     targetDate: '10 Jun 2026',
     releasedDate: '08 Jun 2026',
     inspectorName: 'Ir. Bagus Pradipta, S.T.',
-    evidencePhoto: '/images/project-construction-before.jpg',
+    evidencePhoto: STOCK_PHOTOS.localConstruction,
     evidenceCaption: 'Kedalaman galian 1,6m sesuai gambar kerja & besi cakar ayam KS Ø13 terpasang.',
     materialChecks: [
       { label: 'Besi Footplate', spec: 'Krakatau Steel SNI Ø13 Ulir', passed: true },
@@ -48,7 +49,7 @@ export const INITIAL_WORKSPACE_MILESTONES: WorkspaceMilestone[] = [
     targetDate: '18 Agu 2026',
     releasedDate: '16 Agu 2026',
     inspectorName: 'Ir. Bagus Pradipta, S.T.',
-    evidencePhoto: '/images/project-construction-before.jpg',
+    evidencePhoto: STOCK_PHOTOS.constructionConcreteFrame,
     evidenceCaption: 'Lolos uji kuat tekan beton silinder 28 hari dan ketebalan plat dak 12cm merata.',
     materialChecks: [
       { label: 'Tulangan Kolom', spec: 'Krakatau Steel Ø13 Ulir (8 batang)', passed: true },
@@ -65,7 +66,7 @@ export const INITIAL_WORKSPACE_MILESTONES: WorkspaceMilestone[] = [
     status: 'awaiting_approval',
     targetDate: '20 Okt 2026',
     inspectorName: 'Ir. Bagus Pradipta, S.T.',
-    evidencePhoto: '/images/project-construction-before.jpg',
+    evidencePhoto: STOCK_PHOTOS.constructionRenovationTools,
     evidenceCaption:
       'Pemasangan dinding hebel 10cm, rangka baja ringan 0.75mm, jalur kabel NYM Supreme, dan uji tekan pipa air bersih 4 bar selama 12 jam (0 penurunan tekanan).',
     materialChecks: [
@@ -84,7 +85,7 @@ export const INITIAL_WORKSPACE_MILESTONES: WorkspaceMilestone[] = [
     status: 'locked',
     targetDate: '15 Des 2026',
     inspectorName: 'Ir. Bagus Pradipta, S.T.',
-    evidencePhoto: '/images/hero-tropical-house.jpg',
+    evidencePhoto: STOCK_PHOTOS.modernPatioTerrace,
     evidenceCaption: 'Menunggu penyelesaian finishing akhir dan penandatanganan BAST-1.',
     materialChecks: [
       { label: 'Granit Lantai', spec: 'Roman Granit 60×60 (Target)', passed: true },
@@ -100,7 +101,7 @@ export const INITIAL_WORKSPACE_MILESTONES: WorkspaceMilestone[] = [
     status: 'locked',
     targetDate: '15 Mar 2027',
     inspectorName: 'Ir. Bagus Pradipta, S.T.',
-    evidencePhoto: '/images/hero-tropical-house.jpg',
+    evidencePhoto: STOCK_PHOTOS.localTropicalHome,
     evidenceCaption: 'Dana 5% ditahan otomatis selama 90 hari setelah serah terima kunci.',
     materialChecks: [
       { label: 'Uji Genangan Dak & KM', spec: '48 Jam tanpa rembes plafon', passed: true },

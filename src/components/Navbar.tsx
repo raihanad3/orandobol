@@ -1,13 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   Calculator,
   Compass,
   FolderKanban,
+  Home,
   Menu,
   Scale,
   X,
 } from 'lucide-react';
-import { motion } from 'motion/react';
 import type { AppView } from '../types/contractor';
 import { cn } from '../utils/cn';
 
@@ -19,6 +19,8 @@ interface NavbarProps {
   onOpenBrief: () => void;
 }
 
+const INDICATOR_WIDTH_PX = 56;
+
 const NAV_ITEMS: Array<{
   id: AppView;
   label: string;
@@ -26,9 +28,10 @@ const NAV_ITEMS: Array<{
   icon: typeof Compass;
   liveDot?: boolean;
 }> = [
-  { id: 'discover', label: 'Direktori & Peta', shortLabel: 'Direktori', icon: Compass },
-  { id: 'studio', label: 'Studio RAB', shortLabel: 'Studio RAB', icon: Calculator },
-  { id: 'bids', label: 'Audit Penawaran', shortLabel: 'Audit RAB', icon: Scale },
+  { id: 'discover', label: 'Beranda', shortLabel: 'Beranda', icon: Home },
+  { id: 'directory', label: 'Direktori', shortLabel: 'Direktori', icon: Compass },
+  { id: 'studio', label: 'Studio RAB', shortLabel: 'Studio', icon: Calculator },
+  { id: 'bids', label: 'Audit Penawaran', shortLabel: 'Audit', icon: Scale },
   {
     id: 'workspace',
     label: 'Workspace Escrow',
@@ -46,6 +49,59 @@ export function Navbar({
   onOpenBrief,
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const indicatorRef = useRef<HTMLSpanElement>(null);
+  const tabRefs = useRef<Record<AppView, HTMLButtonElement | null>>({
+    discover: null,
+    directory: null,
+    studio: null,
+    bids: null,
+    workspace: null,
+  });
+  const hasPositionedRef = useRef(false);
+  const activeViewRef = useRef<AppView>(activeView);
+
+  // Pure GPU-composited translate3d glide with fixed width (bypasses OS reduced-motion)
+  useLayoutEffect(() => {
+    activeViewRef.current = activeView;
+    const indicator = indicatorRef.current;
+    const btn = tabRefs.current[activeView];
+    if (!indicator || !btn) return;
+
+    const centerX = btn.offsetLeft + (btn.offsetWidth - INDICATOR_WIDTH_PX) / 2;
+
+    if (!hasPositionedRef.current) {
+      indicator.style.transition = 'none';
+      indicator.style.transform = `translate3d(${centerX}px, 0, 0)`;
+      indicator.style.opacity = '1';
+      void indicator.offsetWidth;
+      indicator.style.transition =
+        'transform 360ms cubic-bezier(0.22, 1, 0.36, 1)';
+      hasPositionedRef.current = true;
+      return;
+    }
+
+    indicator.style.transition =
+      'transform 360ms cubic-bezier(0.22, 1, 0.36, 1)';
+    indicator.style.transform = `translate3d(${centerX}px, 0, 0)`;
+    indicator.style.opacity = '1';
+  }, [activeView, compareCount]);
+
+  // Reposition instantly ONLY when viewport actually resizes (never cancels tab glide)
+  useEffect(() => {
+    const onResize = () => {
+      const indicator = indicatorRef.current;
+      const btn = tabRefs.current[activeViewRef.current];
+      if (!indicator || !btn) return;
+      const centerX = btn.offsetLeft + (btn.offsetWidth - INDICATOR_WIDTH_PX) / 2;
+      indicator.style.transition = 'none';
+      indicator.style.transform = `translate3d(${centerX}px, 0, 0)`;
+      void indicator.offsetWidth;
+      indicator.style.transition =
+        'transform 360ms cubic-bezier(0.22, 1, 0.36, 1)';
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   const handleSelectView = (view: AppView) => {
     setMobileOpen(false);
@@ -55,52 +111,33 @@ export function Navbar({
   return (
     <header className="sticky top-0 z-40 border-b border-[#E8C5B5] bg-white">
       <div className="mx-auto flex h-[76px] max-w-[1400px] items-center justify-between gap-6 px-4 sm:px-9">
-        {/* Left: Block-style Crisp Wordmark + Nav Links */}
+        {/* Left: Official OraNdobol Icon + Logo Wordmark & Desktop Nav */}
         <div className="flex items-center gap-9">
           <button
             type="button"
             onClick={() => handleSelectView('discover')}
             className="group flex shrink-0 items-center gap-2.5 text-left focus-visible:ring-2 focus-visible:ring-[#0F2C26] focus-visible:outline-none"
-            aria-label="Beranda OraNdobol Solo Raya"
+            aria-label="Beranda OraNdobol"
           >
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0F2C26]">
-              <svg
-                viewBox="0 0 36 36"
-                className="h-5 w-5"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M18 4L30 9.5V18.5C30 25.7 24.8 31.3 18 33C11.2 31.3 6 25.7 6 18.5V9.5L18 4Z"
-                  stroke="#F7F6F5"
-                  strokeWidth="2"
-                  strokeLinejoin="round"
-                />
-                <line
-                  x1="18"
-                  y1="8.5"
-                  x2="18"
-                  y2="21.5"
-                  stroke="#C86432"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                />
-                <path d="M14 21.5L18 27L22 21.5H14Z" fill="#C86432" />
-              </svg>
-            </div>
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-xl font-extrabold tracking-[0.06em] text-[#161B1A] uppercase">
-                ORAN<span className="text-[#0F2C26]">DOBOL</span>
-              </span>
-              <span className="hidden text-xs font-medium text-[#586360] sm:inline">
-                by <strong className="font-semibold text-[#C86432]">Solo Raya</strong>
-              </span>
-            </div>
+            <img
+              src="/images/logo-icon.png"
+              alt=""
+              width={216}
+              height={256}
+              className="h-9 w-auto shrink-0 select-none"
+            />
+            <img
+              src="/images/logo-wordmark.png"
+              alt="OraNdobol"
+              width={694}
+              height={109}
+              className="h-[22px] w-auto shrink-0 select-none"
+            />
           </button>
 
-          {/* Desktop Flat Nav Links with Block's 2px Terracotta Active Underline */}
+          {/* Desktop Flat Nav Links with Fixed-Width Fluid Glide Indicator */}
           <nav
-            className="hidden h-[76px] items-stretch gap-6 lg:flex"
+            className="relative hidden h-[76px] items-stretch gap-7 lg:flex"
             aria-label="Navigasi Workspace OraNdobol"
           >
             {NAV_ITEMS.map((item) => {
@@ -108,42 +145,60 @@ export function Navbar({
               return (
                 <button
                   key={item.id}
+                  ref={(el) => {
+                    tabRefs.current[item.id] = el;
+                  }}
                   type="button"
                   aria-current={active ? 'page' : undefined}
                   onClick={() => handleSelectView(item.id)}
-                  className={cn(
-                    'relative inline-flex items-center gap-1.5 text-sm font-medium transition-colors focus-visible:outline-none',
-                    active
-                      ? 'font-semibold text-[#161B1A]'
-                      : 'text-[#586360] hover:text-[#161B1A]',
-                  )}
+                  className="group relative inline-flex items-center gap-1.5 text-sm focus-visible:outline-none"
                 >
-                  <span>{item.label}</span>
+                  {/* Reserve exact semibold width to guarantee 0px sibling pixel shift */}
+                  <span className="inline-grid">
+                    <span
+                      aria-hidden="true"
+                      className="invisible col-start-1 row-start-1 font-semibold select-none"
+                    >
+                      {item.label}
+                    </span>
+                    <span
+                      className={cn(
+                        'col-start-1 row-start-1 transition-colors duration-200',
+                        active
+                          ? 'font-semibold text-[#161B1A]'
+                          : 'font-medium text-[#586360] group-hover:text-[#161B1A]',
+                      )}
+                    >
+                      {item.label}
+                    </span>
+                  </span>
+
                   {item.liveDot && (
                     <span
-                      className="h-1.5 w-1.5 rounded-full bg-[#0D8A62]"
+                      className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#0D8A62]"
                       title="Simulasi escrow aktif"
                     />
                   )}
                   {item.id === 'bids' && compareCount > 0 && (
-                    <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#EFEBE9] px-1 font-mono text-[10px] font-bold text-[#161B1A]">
+                    <span className="inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-[#EFEBE9] px-1 font-mono text-[10px] font-bold text-[#161B1A]">
                       {compareCount}
                     </span>
-                  )}
-                  {active && (
-                    <motion.span
-                      layoutId="orandobol-block-nav-underline"
-                      transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                      className="absolute inset-x-0 bottom-0 h-[2px] bg-[#C86432]"
-                    />
                   )}
                 </button>
               );
             })}
+
+            {/* Persistent Fixed-Width Fluid Terracotta Highlight (Zero Resize / Zero Shift) */}
+            <span
+              ref={indicatorRef}
+              aria-hidden="true"
+              style={{ width: `${INDICATOR_WIDTH_PX}px`, opacity: 0 }}
+              className="pointer-events-none absolute bottom-0 left-0 h-[2.5px] rounded-full bg-[#C86432] will-change-transform"
+            />
           </nav>
         </div>
 
-        {/* Right: Utility Actions + Crisp Block-Style Primary Rectangular CTA */}
+        {/* Right: Utility Actions + Crisp Primary CTA */}
         <div className="flex items-center gap-3">
           {compareCount > 0 && activeView !== 'bids' && (
             <button
@@ -158,7 +213,7 @@ export function Navbar({
 
           <button
             type="button"
-            onClick={() => handleSelectView('discover')}
+            onClick={() => handleSelectView('directory')}
             className="hidden text-sm font-medium text-[#586360] transition-colors hover:text-[#161B1A] xl:inline-block"
           >
             Untuk Kontraktor
@@ -185,8 +240,8 @@ export function Navbar({
       </div>
 
       {/* Mobile Workspace Switcher Bar */}
-      <div className="border-t border-[#EFEBE9] bg-white px-2 py-1.5 lg:hidden">
-        <div className="mx-auto grid max-w-2xl grid-cols-4 gap-1">
+      <div className="border-t border-[#EFEBE9] bg-white px-1.5 py-1.5 lg:hidden">
+        <div className="mx-auto grid max-w-2xl grid-cols-5 gap-1">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activeView === item.id;
@@ -236,7 +291,7 @@ export function Navbar({
               }}
               className="rounded-lg bg-[#C86432] px-4 py-3 text-sm font-semibold text-white"
             >
-              Mulai Proyek Gratis
+              Mulai Rencana Proyek
             </button>
           </div>
         </div>

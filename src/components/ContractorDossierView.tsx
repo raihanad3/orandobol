@@ -195,7 +195,7 @@ export function ContractorDossierView({
                     <span>Skor Anti-Ndobol</span>
                     <InfoTooltip
                       label="Penjelasan Skor Anti-Ndobol"
-                      content="Skor 0-100 menggabungkan audit selisih RAB, ketepatan waktu, kesesuaian material SNI, kerapian finishing, dan kepatuhan SPK. Pro Tip: pilih kontraktor dengan skor ≥ 85."
+                      content="Skor 0-100 merangkum audit selisih RAB, ketepatan waktu, kesesuaian merek SNI, kerapian finishing, dan kepatuhan SPK. Patokan aman kami dimulai dari skor 85 ke atas."
                       className="text-white/80 hover:bg-white/15 hover:text-white"
                     />
                   </div>
@@ -239,7 +239,7 @@ export function ContractorDossierView({
               </div>
               <div className="mt-1.5 flex items-center justify-between text-[10px] text-white/75">
                 <span>0</span>
-                <span>Pro Tip: Rekomendasi ≥ 85</span>
+                <span>Patokan Aman: Skor 85+</span>
                 <span>100</span>
               </div>
             </div>
@@ -335,13 +335,13 @@ export function ContractorDossierView({
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#EFECE4" />
                   <XAxis
                     dataKey="year"
-                    tick={{ fontSize: 11, fill: '#586360', fontFamily: 'JetBrains Mono' }}
+                    tick={{ fontSize: 11, fill: '#586360', fontFamily: 'Google Sans, Plus Jakarta Sans, sans-serif' }}
                     axisLine={false}
                     tickLine={false}
                   />
                   <YAxis
                     allowDecimals={false}
-                    tick={{ fontSize: 10, fill: '#586360', fontFamily: 'JetBrains Mono' }}
+                    tick={{ fontSize: 10, fill: '#586360', fontFamily: 'Google Sans, Plus Jakarta Sans, sans-serif' }}
                     axisLine={false}
                     tickLine={false}
                   />
@@ -392,7 +392,7 @@ export function ContractorDossierView({
                   <XAxis
                     type="number"
                     allowDecimals={false}
-                    tick={{ fontSize: 10, fill: '#586360', fontFamily: 'JetBrains Mono' }}
+                    tick={{ fontSize: 10, fill: '#586360', fontFamily: 'Google Sans, Plus Jakarta Sans, sans-serif' }}
                     axisLine={false}
                     tickLine={false}
                   />
@@ -587,8 +587,8 @@ export function ContractorDossierView({
                   Catatan Riwayat PBG/IMB &amp; Proyek Teraudit
                 </h3>
                 <p className="text-xs text-[#586360]">
-                  Data simulasi pencatatan proyek lokal Solo Raya (pola{' '}
-                  <em>BuildZoom PropertyReports Permit History</em>).
+                  Ringkasan izin PBG/IMB dan realisasi proyek teraudit sebagai acuan
+                  konsistensi kerja kontraktor di Solo Raya.
                 </p>
               </div>
               <span className="rounded-md bg-[#EFEBE9] px-3 py-1 font-mono text-[11px] font-bold text-[#0F2C26]">
@@ -985,9 +985,9 @@ export function ContractorDossierView({
                       {forensics?.spkPassedCount ?? 7}/7 Lulus
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-[#586360]">
-                    Standar perjanjian kerja ala BuildZoom untuk melindungi pemilik rumah
-                    dari biaya tambah sepihak.
+                  <p className="mt-1 text-xs leading-relaxed text-[#586360]">
+                    Tujuh klausul utama yang melindungi pemilik rumah dari biaya tambahan
+                    sepihak, keterlambatan jadwal, dan penggantian material tanpa izin.
                   </p>
 
                   <Accordion.Root
